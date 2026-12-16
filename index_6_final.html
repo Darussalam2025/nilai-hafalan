@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">MTQ Darussalam Gemolong — Penilaian Tasmi' Al-Qur'an</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .quran-text {
+      font-family: 'Amiri Quran', 'Amiri', serif;
+      direction: rtl;
+      text-align: justify;
+      line-height: 2.55;
+    }
+    .surah-title-font {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+    }
+    .word-token {
+      display: inline-block;
+      position: relative;
+      padding: 2px 5px;
+      margin: 0 1px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .word-token:hover {
+      background-color: #e2e8f0;
+    }
+    .word-flash {
+      animation: flashPulse 1.4s ease;
+    }
+    @keyframes flashPulse {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.12); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35); }
+    }
+    .err-lupa {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border-bottom: 2.5px solid #ef4444;
+    }
+    .err-jali {
+      background-color: #ffedd5;
+      color: #9a3412;
+      border-bottom: 2.5px solid #f97316;
+    }
+    .err-tajwid {
+      background-color: #fef9c3;
+      color: #854d0e;
+      border-bottom: 2.5px solid #eab308;
+    }
+    .err-multi {
+      background: linear-gradient(135deg, #fee2e2 0%, #ffedd5 50%, #fef9c3 100%);
+      color: #7f1d1d;
+      border-bottom: 2.5px solid #dc2626;
+    }
+    .dot-stack {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+      pointer-events: none;
+    }
+    .dot-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+    }
+    #printReportSheet {
+      display: none;
+    }
+    @media print {
+      .no-print,
+      .print-mushaf-column,
+      #identityCardWrapper,
+      #scoreCardWrapper,
+      aside.print-results-column {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      main.print-main {
+        display: block !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      #printReportSheet {
+        display: block !important;
+        padding: 8px 4px !important;
+      }
+      .print-section-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+        background: #fff;
+        break-inside: avoid;
+      }
+      .print-allow-break {
+        break-inside: auto;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="brandLogoBox" class="w-12 h-12 rounded-xl bg-white border border-emerald-500/40 flex items-center justify-center font-bold text-lg overflow-hidden shrink-0 shadow-xs">
+          <img id="brandLogoImg" src="" alt="Logo MTQ Darussalam Gemolong" class="w-full h-full object-contain p-0.5 hidden" />
+          <span id="brandLogoFallback" class="text-emerald-900">M</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="brandTitleDisplay" class="font-bold text-base sm:text-lg leading-tight">MTQ Darussalam Gemolong</h1>
+            <span id="cloudSyncBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-800 border border-emerald-500/40 text-emerald-100">Mode Lokal</span>
+          </div>
+          <p id="brandSubtitleDisplay" class="text-xs text-emerald-200 leading-snug">Kompleks Masjid Sidoluhur, Jln. Solo-Purwodadi Km. 20, Gemolong, Sragen – Telp. 0822 7777 1923</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="juzSelect" class="bg-emerald-800 text-white text-sm rounded-lg px-3 py-2 border border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+        </select>
+
+        <select id="surahFilter" class="bg-emerald-800 text-white text-sm rounded-lg px-3 py-2 border border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-400 max-w-[175px]">
+          <option value="all">Semua Surah</option>
+        </select>
+
+        <select id="pageFilter" class="bg-emerald-800 text-white text-sm rounded-lg px-3 py-2 border border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-400 max-w-[155px]">
+          <option value="all">Semua Halaman</option>
+        </select>
+
+        <div class="flex items-center bg-emerald-800 rounded-lg border border-emerald-600 overflow-hidden">
+          <button onclick="changeFontSize(-2)" class="px-2.5 py-1.5 text-xs font-bold hover:bg-emerald-700" title="Perkecil Huruf">A-</button>
+          <button onclick="resetFontSize()" class="px-2.5 py-1.5 text-xs font-bold hover:bg-emerald-700 border-x border-emerald-700" title="Ukuran Standar">A</button>
+          <button onclick="changeFontSize(2)" class="px-2.5 py-1.5 text-xs font-bold hover:bg-emerald-700" title="Perbesar Huruf">A+</button>
+        </div>
+
+        <button onclick="openSettingsModal('branding')" class="bg-emerald-700 hover:bg-emerald-600 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-emerald-500/50 transition">
+          Pengaturan
+        </button>
+
+        <button onclick="requestHistoryAccess()" class="bg-emerald-700 hover:bg-emerald-600 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-emerald-500/50 transition">
+          Riwayat (<span id="historyCount">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="print-main max-w-7xl w-full mx-auto px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Lembar Cetak PDF Khusus (Tanpa Lampiran Mushaf) -->
+    <section id="printReportSheet" aria-hidden="true">
+      <!-- Kop Instansi -->
+      <div class="flex items-center gap-4 pb-3 mb-4 border-b-2 border-slate-800">
+        <img id="printLogoImg" src="" alt="Logo Instansi" class="w-16 h-16 object-contain rounded-lg border border-slate-200 p-1 shrink-0" />
+        <div class="flex-1">
+          <div class="text-lg font-extrabold text-slate-900 leading-tight" id="printBrandTitle">MTQ Darussalam Gemolong</div>
+          <div class="text-xs text-slate-600 mt-0.5" id="printBrandSubtitle">Kompleks Masjid Sidoluhur, Jln. Solo-Purwodadi Km. 20, Gemolong, Sragen – Telp. 0822 7777 1923</div>
+          <div class="text-[11px] font-semibold text-emerald-900 uppercase tracking-wider mt-1">Laporan Hasil Penilaian Tasmi' Al-Qur'an</div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Atas: Nama Santri, Tanggal Ujian, Nilai Akhir -->
+      <div class="print-section-box grid grid-cols-3 gap-3 items-center">
+        <div>
+          <div class="text-[11px] text-slate-500 uppercase font-semibold">Nama Santri</div>
+          <div id="printStudentName" class="text-sm font-bold text-slate-900 mt-0.5">-</div>
+          <div class="text-[11px] text-slate-500 mt-1">Materi: Juz <span id="printJuzNumber">30</span> <span id="printRangeInfo"></span></div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-500 uppercase font-semibold">Tanggal Ujian</div>
+          <div id="printEvalDate" class="text-sm font-bold text-slate-900 mt-0.5">-</div>
+          <div class="text-[11px] text-slate-500 mt-1">
+            Lupa: <strong id="printCountLupa">0</strong> • Jali: <strong id="printCountJali">0</strong> • Tajwid: <strong id="printCountTajwid">0</strong>
+          </div>
+        </div>
+        <div class="text-right bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+          <div class="text-[11px] text-emerald-800 uppercase font-semibold">Nilai Akhir</div>
+          <div id="printFinalScore" class="text-2xl font-extrabold text-emerald-950 leading-tight">100</div>
+          <div id="printGradeLabel" class="text-[11px] font-semibold text-emerald-700">Mumtaz (Istimewa)</div>
+        </div>
+      </div>
+
+      <!-- Catatan Umum Penguji -->
+      <div class="print-section-box">
+        <div class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">Catatan Umum Penguji</div>
+        <div id="printGeneralNotes" class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">-</div>
+      </div>
+
+      <!-- Rekap Kesalahan Per Surah -->
+      <div class="print-section-box print-allow-break">
+        <div class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Rekap Kesalahan Per Surah</div>
+        <div id="printSurahRecap" class="space-y-1.5 text-xs text-slate-700"></div>
+      </div>
+
+      <!-- Rincian Catatan Kesalahan -->
+      <div class="print-section-box print-allow-break">
+        <div class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Rincian Catatan Kesalahan</div>
+        <div id="printErrorList" class="space-y-1.5 text-xs text-slate-700"></div>
+      </div>
+
+      <!-- Bagian Paling Bawah: Nama & Tanda Tangan Penguji -->
+      <div class="mt-8 pt-2 flex justify-end break-inside-avoid">
+        <div class="w-64 text-center text-xs text-slate-800">
+          <div class="text-slate-600">Penguji Tasmi',</div>
+          <div class="h-20 border-b border-dotted border-slate-400 my-2 flex items-end justify-center pb-1 text-[10px] text-slate-400">
+            Tanda Tangan
+          </div>
+          <div id="printExaminerName" class="font-bold text-sm text-slate-900">( ______________________ )</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Identitas Peserta (HP: paling atas; Desktop: dipindah ke #desktopIdentitySlot) -->
+    <div id="identityCardWrapper" class="print-identity-slot order-1 lg:hidden">
+      <div id="identityCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print-area">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-bold text-slate-800 text-base">Hasil Penilaian Tasmi'</h2>
+            <p id="editingRecordBanner" class="text-[11px] text-amber-700 font-semibold hidden">Sedang mengedit berkas riwayat tersimpan</p>
+          </div>
+          <div class="flex items-center gap-2 no-print shrink-0">
+            <button type="button" onclick="startNewExam()" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg transition">
+              Ujian Baru
+            </button>
+            <button type="button" onclick="resetCurrentEvaluation()" class="text-xs text-rose-600 hover:underline py-1">
+              Reset Nilai
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5 text-sm">
+          <div>
+            <label class="text-xs text-slate-500 block mb-1">Nama Santri / Peserta</label>
+            <input id="studentName" type="text" placeholder="Contoh: Harun" oninput="saveDraft()" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs text-slate-500 block mb-1">Nama Penguji</label>
+              <input id="examinerName" type="text" placeholder="Contoh: Adi" oninput="saveDraft()" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 block mb-1">Tanggal</label>
+              <input id="evalDate" type="date" onchange="saveDraft()" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Kolom Mushaf Interaktif -->
+    <section class="print-mushaf-column order-2 lg:order-1 lg:col-span-8 flex flex-col gap-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 print-area">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 no-print">
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500"></span> Lupa (<span id="legendLupa">-2</span>)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-orange-500"></span> Lahn Jali (<span id="legendJali">-1</span>)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-yellow-400"></span> Tajwid (<span id="legendTajwid">-0.5</span>)</span>
+          </div>
+          <span id="dataSourceBadge" class="text-xs text-slate-400">Memuat teks Al-Qur'an...</span>
+        </div>
+
+        <div id="tasmiRangeBar" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 mb-4 rounded-xl bg-emerald-50/70 border border-emerald-200/70 text-xs no-print">
+          <div class="flex items-center gap-2 text-emerald-950">
+            <span class="font-semibold">Batas Tasmi':</span>
+            <span id="tasmiRangeLabel" class="text-emerald-800">Satu Juz Penuh</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-slate-500 hidden sm:inline">Klik nomor ayat <b dir="ltr">﴿١﴾</b> untuk tandai Mulai/Selesai</span>
+            <button type="button" id="clearRangeBtn" onclick="clearTasmiRange()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">Reset Batas</button>
+          </div>
+        </div>
+
+        <div id="mushafContainer" class="space-y-6">
+          <div class="py-16 text-center text-slate-400 text-sm">Memuat teks Al-Qur'an...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Catatan Umum, Rekap Surah & Rincian Kesalahan -->
+    <aside class="print-results-column order-3 lg:order-2 lg:col-span-4 flex flex-col gap-4">
+      <div id="desktopIdentitySlot" class="hidden lg:block"></div>
+      <div id="desktopScoreSlot" class="hidden lg:block"></div>
+
+      <!-- Catatan Umum Penguji -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print-area">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h3 class="font-bold text-slate-800 text-sm">Catatan Umum Penguji</h3>
+          <button type="button" onclick="clearGeneralNotes()" class="text-xs text-slate-400 hover:text-rose-600 no-print">Bersihkan</button>
+        </div>
+
+        <div class="mb-3 no-print">
+          <div class="text-[11px] font-medium text-slate-500 mb-1.5">Klik cepat untuk menambahkan ke catatan:</div>
+          <div id="quickNotesContainer" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <textarea id="generalNotesInput" rows="4" oninput="saveDraft()" placeholder="Ketik atau klik poin catatan umum penguji di atas..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs leading-relaxed text-slate-800 focus:outline-none focus:border-emerald-500"></textarea>
+      </div>
+
+      <!-- Rekap Kesalahan Per Surah -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print-area">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-slate-800 text-sm">Rekap Kesalahan Per Surah</h3>
+          <span id="surahRecapCount" class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-medium">0 surah</span>
+        </div>
+        <div id="surahRecapContainer" class="space-y-2 max-h-[220px] overflow-y-auto pr-1 text-xs">
+          <p class="text-slate-400 text-center py-4">Belum ada rekap surah.</p>
+        </div>
+      </div>
+
+      <!-- Daftar Rincian Kesalahan + Filter -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex-1 flex flex-col print-area">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="font-bold text-slate-800 text-sm">Rincian Catatan Kesalahan</h3>
+          <span id="totalMarkedWords" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">0 kata</span>
+        </div>
+
+        <div id="errorFilterBar" class="flex flex-wrap gap-1.5 mb-3 no-print">
+          <button type="button" data-filter="all" onclick="setErrorFilter('all')" class="error-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-700 text-white transition">
+            Semua (<span id="filterCountAll">0</span>)
+          </button>
+          <button type="button" data-filter="lupa" onclick="setErrorFilter('lupa')" class="error-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-red-50 hover:text-red-700 transition">
+            Lupa (<span id="filterCountLupa">0</span>)
+          </button>
+          <button type="button" data-filter="jali" onclick="setErrorFilter('jali')" class="error-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-orange-50 hover:text-orange-700 transition">
+            Lahn Jali (<span id="filterCountJali">0</span>)
+          </button>
+          <button type="button" data-filter="tajwid" onclick="setErrorFilter('tajwid')" class="error-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-yellow-50 hover:text-yellow-800 transition">
+            Tajwid (<span id="filterCountTajwid">0</span>)
+          </button>
+        </div>
+
+        <div id="errorListContainer" class="space-y-2 max-h-[380px] overflow-y-auto pr-1 text-xs">
+          <p class="text-slate-400 text-center py-8">Belum ada kata yang ditandai.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 4. Kartu Nilai Akhir & Aksi (HP: paling bawah; Desktop: dipindah ke #desktopScoreSlot) -->
+    <div id="scoreCardWrapper" class="print-score-slot order-4 lg:hidden">
+      <div id="scoreCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print-area">
+        <!-- Skor Utama (Manual + Sinkron Hitung) -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center mb-4">
+          <div class="flex items-center justify-center gap-2 mb-1">
+            <span class="text-xs font-medium text-emerald-700 uppercase tracking-wider">Nilai Akhir</span>
+            <span id="scoreModeBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">Otomatis</span>
+          </div>
+          <div class="flex items-center justify-center gap-2 my-1">
+            <input
+              id="finalScoreInput"
+              type="number"
+              step="0.25"
+              min="0"
+              max="200"
+              value="100"
+              oninput="handleManualScoreInput(this.value)"
+              aria-label="Nilai Akhir Manual"
+              class="w-32 text-center text-4xl font-extrabold text-emerald-900 bg-white/90 border border-emerald-300 rounded-xl px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 mt-2">
+            <div id="gradeBadge" class="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white">
+              Mumtaz (Istimewa)
+            </div>
+            <button
+              type="button"
+              id="syncScoreBtn"
+              onclick="syncScoreToCalculated()"
+              class="no-print text-[11px] font-semibold text-emerald-800 bg-white hover:bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full transition hidden"
+            >
+              Ikuti Hitung (<span id="calculatedScoreHint">100</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Jumlah Kesalahan -->
+        <div class="grid grid-cols-3 gap-2 text-center mb-4">
+          <div class="bg-red-50 border border-red-100 rounded-xl p-2.5">
+            <div class="text-xs text-red-600 font-medium">Lupa</div>
+            <div id="countLupa" class="text-lg font-bold text-red-800">0</div>
+          </div>
+          <div class="bg-orange-50 border border-orange-100 rounded-xl p-2.5">
+            <div class="text-xs text-orange-600 font-medium">Lahn Jali</div>
+            <div id="countJali" class="text-lg font-bold text-orange-800">0</div>
+          </div>
+          <div class="bg-yellow-50 border border-yellow-100 rounded-xl p-2.5">
+            <div class="text-xs text-yellow-700 font-medium">Tajwid</div>
+            <div id="countTajwid" class="text-lg font-bold text-yellow-800">0</div>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi -->
+        <div class="grid grid-cols-3 gap-2 no-print">
+          <button onclick="saveToHistory()" id="saveHistoryBtn" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold py-2.5 px-2 rounded-xl transition">
+            Simpan
+          </button>
+          <button onclick="copyWhatsAppReport()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-2.5 px-2 rounded-xl transition">
+            Salin WA
+          </button>
+          <button onclick="triggerPrint()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-2.5 px-2 rounded-xl border border-slate-200 transition">
+            Cetak PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal PIN / Kode Penguji -->
+  <div id="pinModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+        <h3 class="font-bold text-slate-800 text-base">Verifikasi PIN Penguji</h3>
+        <button onclick="closePinModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+      <p id="pinModalDesc" class="text-xs text-slate-500 mb-3">Masukkan PIN / Kode Penguji (default: 1234 atau sesuai PIN di Google Sheet).</p>
+      <form onsubmit="submitPinVerification(event)" class="space-y-3">
+        <div>
+          <label class="text-xs font-medium text-slate-600 block mb-1">PIN / Kode Penguji</label>
+          <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tracking-widest focus:outline-none focus:border-emerald-500" />
+          <p id="pinErrorMsg" class="text-xs text-rose-600 mt-1 hidden">PIN / Kode Penguji salah.</p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closePinModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800">Lanjutkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan Gabungan (Identitas & Logo + Bobot & Predikat + Koneksi Sheet) -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+        <h3 class="font-bold text-slate-800 text-base">Pengaturan</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl mb-4">
+        <button id="tabBtnBranding" type="button" onclick="switchSettingsTab('branding')" class="py-2 px-2 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs transition">
+          Identitas & Logo
+        </button>
+        <button id="tabBtnWeights" type="button" onclick="switchSettingsTab('weights')" class="py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-800 transition">
+          Bobot & Predikat
+        </button>
+        <button id="tabBtnCloud" type="button" onclick="switchSettingsTab('cloud')" class="py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-800 transition">
+          Google Sheet
+        </button>
+      </div>
+
+      <!-- Tab 1: Identitas & Logo -->
+      <div id="tabPanelBranding" class="space-y-3 text-sm mb-5">
+        <div>
+          <label class="text-xs font-medium text-slate-600 block mb-1">Nama Instansi / Lembaga</label>
+          <input id="inputBrandTitle" type="text" class="w-full rounded-lg border border-slate-200 px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-slate-600 block mb-1">Alamat & Kontak</label>
+          <input id="inputBrandSubtitle" type="text" class="w-full rounded-lg border border-slate-200 px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-slate-600 block mb-1">Ganti Logo Instansi (PNG, JPG, SVG)</label>
+          <input id="inputLogoFile" type="file" accept="image/*" onchange="handleLogoFileChange(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+          <div class="mt-2 flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-2.5">
+              <img id="previewLogoImg" src="" alt="Pratinjau Logo" class="w-11 h-11 object-contain rounded-lg bg-white border border-slate-200 p-0.5 hidden" />
+              <span id="previewLogoStatus" class="text-xs text-slate-500">Logo bawaan aktif</span>
+            </div>
+            <button type="button" onclick="restoreDefaultBranding()" class="text-xs text-emerald-700 hover:underline font-medium">Pulihkan Bawaan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Bobot & Predikat -->
+      <div id="tabPanelWeights" class="hidden mb-5">
+        <div class="mb-5">
+          <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Bobot Nilai & Pengurangan</div>
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div>
+              <label class="text-xs font-medium text-slate-600 block mb-1">Nilai Awal Maksimal</label>
+              <input id="inputBaseScore" type="number" step="1" class="w-full rounded-lg border border-slate-200 px-3 py-2" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-slate-600 block mb-1">Pengurangan Lupa</label>
+              <input id="inputWeightLupa" type="number" step="0.5" class="w-full rounded-lg border border-slate-200 px-3 py-2" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-slate-600 block mb-1">Pengurangan Lahn Jali</label>
+              <input id="inputWeightJali" type="number" step="0.5" class="w-full rounded-lg border border-slate-200 px-3 py-2" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-slate-600 block mb-1">Pengurangan Tajwid</label>
+              <input id="inputWeightTajwid" type="number" step="0.25" class="w-full rounded-lg border border-slate-200 px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Batas Minimum Predikat</span>
+            <button type="button" onclick="resetDefaultSettings()" class="text-xs text-rose-600 font-semibold hover:underline">Reset Standar</button>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">Predikat akan dipilih otomatis dari nilai tertinggi yang memenuhi batas minimum.</p>
+          <div id="gradeRulesFormContainer" class="space-y-2 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Koneksi Google Sheet Web App -->
+      <div id="tabPanelCloud" class="hidden space-y-3 text-sm mb-5">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950 leading-relaxed">
+          Terhubung ke 3 tab Google Sheet: <strong>Riwayat_Penilaian</strong>, <strong>Rincian_Kesalahan</strong>, dan <strong>Pengaturan_Bobot</strong>.
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-600 block mb-1">URL Google Sheet Web App (Apps Script)</label>
+          <input id="inputSheetWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="pushWeightsToSheet()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+            Kirim Bobot ke Sheet
+          </button>
+          <button type="button" onclick="syncAllFromSheet(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Tarik Data & Bobot
+          </button>
+          <button type="button" onclick="clearSheetWebAppUrl()" class="text-xs text-rose-600 hover:underline font-medium">Putuskan</button>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Batal</button>
+        <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Penilaian Per Kata -->
+  <div id="wordModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <span id="modalRefLabel" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">QS. Al-Fatihah: 1</span>
+        </div>
+        <button onclick="closeWordModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+
+      <div class="my-4 text-center bg-slate-50 rounded-xl py-4 px-3 border border-slate-100">
+        <div id="modalArabicWord" class="surah-title-font text-4xl text-slate-900">بِسْمِ</div>
+      </div>
+
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-semibold text-slate-700">Pilih Kategori Kesalahan (Bisa lebih dari satu):</span>
+        <button onclick="selectAllErrorsInModal()" class="text-xs text-emerald-700 font-semibold hover:underline">Pilih Semua (3)</button>
+      </div>
+
+      <div class="space-y-2 mb-4">
+        <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-red-50/50 cursor-pointer transition">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" id="chkLupa" class="w-4 h-4 accent-red-600 rounded" />
+            <div>
+              <div class="text-sm font-semibold text-slate-800">Lupa / Tawakkuf</div>
+              <div class="text-xs text-slate-500">Berhenti lama, ragu, atau dibantu penguji</div>
+            </div>
+          </div>
+          <span id="modalWeightLupa" class="text-xs font-bold text-red-600">-2</span>
+        </label>
+
+        <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-orange-50/50 cursor-pointer transition">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" id="chkJali" class="w-4 h-4 accent-orange-600 rounded" />
+            <div>
+              <div class="text-sm font-semibold text-slate-800">Lahn Jali</div>
+              <div class="text-xs text-slate-500">Salah harakat, huruf, atau mengubah makna</div>
+            </div>
+          </div>
+          <span id="modalWeightJali" class="text-xs font-bold text-orange-600">-1</span>
+        </label>
+
+        <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-yellow-50/50 cursor-pointer transition">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" id="chkTajwid" class="w-4 h-4 accent-yellow-500 rounded" />
+            <div>
+              <div class="text-sm font-semibold text-slate-800">Tajwid / Lahn Khafi</div>
+              <div class="text-xs text-slate-500">Kurang ghunnah, mad, qalqalah, atau makhraj</div>
+            </div>
+          </div>
+          <span id="modalWeightTajwid" class="text-xs font-bold text-yellow-700">-0.5</span>
+        </label>
+      </div>
+
+      <div class="mb-4">
+        <label class="text-xs font-semibold text-slate-700 block mb-1">Catatan Tambahan (Opsional)</label>
+        <input id="modalNoteInput" type="text" placeholder="Contoh: Mad thabi'i kurang panjang..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="clearWordMark()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+          Hapus Tanda
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeWordModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            Batal
+          </button>
+          <button onclick="saveWordMark()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition">
+            Simpan Penilaian
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Riwayat & Statistik -->
+  <div id="historyModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-xl border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+        <div>
+          <h3 class="font-bold text-slate-800 text-base">Riwayat & Rekap Penilaian Tasmi'</h3>
+          <p id="pendingSyncInfo" class="text-[11px] text-amber-700 font-semibold hidden"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="flushOfflineQueue(true)" id="btnRetryQueue" class="hidden px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold hover:bg-amber-200">Kirim Antrean</button>
+          <button type="button" onclick="exportHistoryCSV()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">Ekspor CSV</button>
+          <button type="button" onclick="syncAllFromSheet(true)" class="text-xs text-emerald-700 hover:underline font-semibold">Muat Ulang</button>
+          <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Statistik Singkat -->
+      <div id="historyStatsBar" class="grid grid-cols-4 gap-2 mb-3 text-center text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+          <div class="text-[10px] text-slate-500">Total Peserta</div>
+          <div id="statTotalCount" class="font-bold text-slate-900 text-sm">0</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+          <div class="text-[10px] text-emerald-700">Rata-rata Nilai</div>
+          <div id="statAvgScore" class="font-bold text-emerald-900 text-sm">0</div>
+        </div>
+        <div class="bg-teal-50 border border-teal-200 rounded-xl p-2">
+          <div class="text-[10px] text-teal-700">Mumtaz (≥90)</div>
+          <div id="statMumtazCount" class="font-bold text-teal-900 text-sm">0</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+          <div class="text-[10px] text-amber-700">Lulus (≥60)</div>
+          <div id="statPassRate" class="font-bold text-amber-900 text-sm">0%</div>
+        </div>
+      </div>
+
+      <!-- Filter & Pencarian -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+        <input id="historySearchInput" type="text" oninput="renderHistoryList()" placeholder="Cari nama santri / penguji..." class="sm:col-span-2 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-emerald-500" />
+        <select id="historyJuzFilter" onchange="renderHistoryList()" class="rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-emerald-500">
+          <option value="all">Semua Juz</option>
+        </select>
+      </div>
+
+      <div id="historyListContainer" class="space-y-2 overflow-y-auto flex-1 pr-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      getDocs,
+      query,
+      orderBy
+    } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js';
+
+    const FALLBACK_PIN = '1234';
+    const FIRESTORE_COLLECTION = 'tasmi_evaluations';
+
+    // URL Web App Google Apps Script Anda
+    const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwmJOJ4eHEoeZAlgiZlGhNvI-Jg5BlVG2GswfYPeehytCv8lyVjb662YYr5pBZz5G8S/exec';
+
+    const FIREBASE_CONFIG = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      storageBucket: '',
+      messagingSenderId: '',
+      appId: ''
+    };
+
+    let db = null;
+    let cloudEnabled = false;
+    let pinUnlocked = false;
+    let pendingPinAction = null;
+    let activeSettingsTab = 'branding';
+    let activeErrorFilter = 'all';
+
+    let isManualScore = false;
+    let manualScoreValue = 100;
+    let calculatedScoreValue = 100;
+    let tasmiRange = { start: null, end: null };
+
+    const STORAGE_DRAFT_KEY = 'mizan_tasmi_draft_v5';
+    const STORAGE_WEIGHTS_KEY = 'mizan_tasmi_weights_v2';
+    const STORAGE_GRADES_KEY = 'mizan_tasmi_grades_v1';
+    const STORAGE_HISTORY_KEY = 'mizan_tasmi_history_v2';
+    const STORAGE_BRANDING_KEY = 'mizan_tasmi_branding_v2';
+    const STORAGE_SHEET_URL_KEY = 'mizan_tasmi_sheet_url_v1';
+    const STORAGE_QUEUE_KEY = 'mizan_tasmi_offline_queue_v1';
+    const STORAGE_PIN_HASH_KEY = 'mizan_tasmi_pin_cache_v1';
+    const JUZ_CACHE_PREFIX = 'mizan_tasmi_juz_cache_v1_';
+
+    const QUICK_GENERAL_NOTES = [
+      "Hafalan mutqin, lancar, dan tartil.",
+      "Perlu muraja’ah pada ayat-ayat mutasyabihat.",
+      "Perhatikan konsistensi panjang Mad Wajib Muttasil & Mad Jaiz Munfasil (4 atau 5 harakat)",
+      "Perhatikan konsistensi panjang Mad 'Aridh Lissukun (2 atau 4 atau 6 harakat)",
+      "Perhatikan konsistensi panjang ghunnah (نّ , مّ , Ikhfa', Iqlab, Idgham Bighunnah, dll)",
+      "Perhatikan huruf tebal ketika kasrah (ط , ظ , ص , ض)",
+      "Perlu penguatan makhraj dan ketelitian harakat.",
+      "Alhamdulillah lulus, terus pertahankan hafalan harian."
+    ];
+
+    const DARUSSALAM_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+      <defs>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e5be63"/>
+          <stop offset="50%" stop-color="#c99636"/>
+          <stop offset="100%" stop-color="#9e6d1c"/>
+        </linearGradient>
+        <linearGradient id="bronzeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#6b3e1e"/>
+          <stop offset="50%" stop-color="#b8844c"/>
+          <stop offset="100%" stop-color="#5a3216"/>
+        </linearGradient>
+      </defs>
+      <rect width="240" height="240" fill="#ffffff"/>
+      <path d="M 38 222 L 38 118 C 38 72 78 44 120 14 C 162 44 202 72 202 118 L 202 222 L 191 222 L 191 120 C 191 79 156 54 120 27 C 84 54 49 79 49 120 L 49 222 Z" fill="#4b260e"/>
+      <path d="M 55 222 L 55 122 C 55 86 88 63 120 39 C 152 63 185 86 185 122 L 185 222 L 181 222 L 181 122 C 181 88 150 66 120 44 C 90 66 59 88 59 122 L 59 222 Z" fill="#c79544"/>
+      <path d="M 122 50 A 13 13 0 1 0 122 76 A 10.5 10.5 0 1 1 122 50 Z" fill="#a5722b"/>
+      <polygon points="127,59 128.8,62.5 132.7,63 129.8,65.7 130.5,69.6 127,67.7 123.5,69.6 124.2,65.7 121.3,63 125.2,62.5" fill="#a5722b"/>
+      <g fill="url(#goldGrad)">
+        <polygon points="118,108 122,108 121,76 119,76"/>
+        <polygon points="111,109 115,110 107,79 104,80"/>
+        <polygon points="104,111 108,113 94,83 91,85"/>
+        <polygon points="98,114 101,117 82,90 79,92"/>
+        <polygon points="92,119 95,122 71,99 69,102"/>
+        <polygon points="87,124 90,127 62,110 60,113"/>
+        <polygon points="83,131 86,134 55,123 54,126"/>
+        <polygon points="81,138 83,141 51,137 50,140"/>
+        <polygon points="125,109 129,109 136,80 133,79"/>
+        <polygon points="132,111 136,113 149,85 146,83"/>
+        <polygon points="139,114 142,117 161,92 158,90"/>
+        <polygon points="145,119 148,122 171,102 169,99"/>
+        <polygon points="150,124 153,127 180,113 178,110"/>
+        <polygon points="154,131 157,134 186,126 185,123"/>
+        <polygon points="157,138 159,141 190,140 189,137"/>
+      </g>
+      <rect x="74" y="143" width="13" height="33" rx="2" fill="#4b260e"/>
+      <rect x="153" y="143" width="13" height="33" rx="2" fill="#4b260e"/>
+      <circle cx="120" cy="144" r="35" fill="#ffffff" stroke="#8a5b23" stroke-width="2.2"/>
+      <path d="M 145 125 C 149 125 151 129 148 134 C 145 139 139 141 135 138 C 132 135 135 129 139 129 C 142 129 142 133 140 135" fill="none" stroke="#3b1d0a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 136 138 C 132 145 126 151 121 151 C 117 151 116 146 119 143 C 122 140 125 143 123 147" fill="none" stroke="#3b1d0a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 118 122 L 114 146 C 113 151 108 153 105 150 C 102 147 104 142 108 142" fill="none" stroke="#3b1d0a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 105 133 L 101 154 C 100 159 95 161 92 158" fill="none" stroke="#3b1d0a" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="144" cy="120" r="1.8" fill="#3b1d0a"/>
+      <circle cx="123" cy="156" r="1.8" fill="#3b1d0a"/>
+      <circle cx="96" cy="164" r="1.8" fill="#3b1d0a"/>
+      <path d="M 65 184 C 86 177 105 178 120 185 C 135 178 154 177 175 184 L 175 190 C 154 184 135 185 120 192 C 105 185 86 184 65 190 Z" fill="#4b260e"/>
+      <path d="M 54 190 C 82 187 102 191 120 198 C 138 191 158 187 186 190 L 180 202 C 156 199 138 202 120 209 C 102 202 84 199 60 202 Z" fill="url(#bronzeGrad)"/>
+    </svg>`;
+
+    const DEFAULT_LOGO_DATA_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DARUSSALAM_LOGO_SVG);
+
+    const DEFAULT_BRANDING = {
+      title: 'MTQ Darussalam Gemolong',
+      subtitle: 'Kompleks Masjid Sidoluhur, Jln. Solo-Purwodadi Km. 20, Gemolong, Sragen – Telp. 0822 7777 1923',
+      logoDataUrl: DEFAULT_LOGO_DATA_URL
+    };
+
+    let branding = { ...DEFAULT_BRANDING };
+    let tempLogoDataUrl = DEFAULT_LOGO_DATA_URL;
+
+    let currentJuz = 30;
+    let currentJuzAyahs = [];
+    let fontSizePx = 28;
+    let activeWordPayload = null;
+    let editingHistoryId = null;
+
+    const DEFAULT_WEIGHTS = {
+      base: 100,
+      lupa: 2,
+      jali: 1,
+      tajwid: 0.5
+    };
+
+    const DEFAULT_GRADES = [
+      { id: 'mumtaz', label: 'Mumtaz (Istimewa)', minScore: 90, badgeClass: 'bg-emerald-600 text-white' },
+      { id: 'jayyid_jiddan', label: 'Jayyid Jiddan (Sangat Baik)', minScore: 80, badgeClass: 'bg-teal-600 text-white' },
+      { id: 'jayyid', label: 'Jayyid (Baik)', minScore: 70, badgeClass: 'bg-amber-500 text-white' },
+      { id: 'maqbul', label: 'Maqbul (Cukup)', minScore: 60, badgeClass: 'bg-orange-500 text-white' },
+      { id: 'rasib', label: 'Rasib (Perlu Murajaah)', minScore: 0, badgeClass: 'bg-rose-600 text-white' }
+    ];
+
+    let weights = { ...DEFAULT_WEIGHTS };
+    let gradeRules = JSON.parse(JSON.stringify(DEFAULT_GRADES));
+    let marks = {};
+
+    const OFFLINE_FALLBACK_JUZ_30 = [
+      {
+        number: 6222,
+        page: 604,
+        text: "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+        numberInSurah: 1,
+        surah: { number: 112, name: "سُورَةُ الإِخْلَاصِ", englishName: "Al-Ikhlas" }
+      },
+      {
+        number: 6231,
+        page: 604,
+        text: "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
+        numberInSurah: 1,
+        surah: { number: 114, name: "سُورَةُ النَّاسِ", englishName: "An-Nas" }
+      }
+    ];
+
+    function getActiveSheetWebAppUrl() {
+      const savedUrl = (localStorage.getItem(STORAGE_SHEET_URL_KEY) || '').trim();
+      if (savedUrl.startsWith('https://')) return savedUrl;
+      const hardcoded = (GOOGLE_SHEET_WEBAPP_URL || '').trim();
+      if (hardcoded.startsWith('https://')) return hardcoded;
+      return '';
+    }
+
+    function getOfflineQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_QUEUE_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function setOfflineQueue(q) {
+      localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(q));
+      updateConnectionBadge();
+    }
+
+    function enqueueOfflineOp(op) {
+      const q = getOfflineQueue();
+      const filtered = q.filter(item => String(item.id) !== String(op.id));
+      filtered.push({ ...op, queuedAt: Date.now() });
+      setOfflineQueue(filtered);
+    }
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById('cloudSyncBadge');
+      const sheetUrl = getActiveSheetWebAppUrl();
+      const pendingCount = getOfflineQueue().length;
+
+      if (sheetUrl) {
+        if (pendingCount > 0) {
+          badge.textContent = `Antrean Offline (${pendingCount})`;
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950';
+        } else {
+          badge.textContent = 'Google Sheet Terhubung';
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white';
+        }
+      } else if (cloudEnabled) {
+        badge.textContent = 'Firestore Online';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white';
+      } else {
+        badge.textContent = 'Mode Lokal';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-800 border border-emerald-500/40 text-emerald-100';
+      }
+    }
+
+    function syncResponsiveSlots() {
+      const identityCard = document.getElementById('identityCard');
+      const mobileIdentityWrapper = document.getElementById('identityCardWrapper');
+      const desktopIdentitySlot = document.getElementById('desktopIdentitySlot');
+
+      const scoreCard = document.getElementById('scoreCard');
+      const mobileScoreWrapper = document.getElementById('scoreCardWrapper');
+      const desktopScoreSlot = document.getElementById('desktopScoreSlot');
+
+      if (!identityCard || !scoreCard) return;
+
+      if (window.innerWidth >= 1024) {
+        if (identityCard.parentElement !== desktopIdentitySlot) desktopIdentitySlot.appendChild(identityCard);
+        if (scoreCard.parentElement !== desktopScoreSlot) desktopScoreSlot.appendChild(scoreCard);
+      } else {
+        if (identityCard.parentElement !== mobileIdentityWrapper) mobileIdentityWrapper.appendChild(identityCard);
+        if (scoreCard.parentElement !== mobileScoreWrapper) mobileScoreWrapper.appendChild(scoreCard);
+      }
+    }
+
+    function initFirebase() {
+      if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+        try {
+          const app = initializeApp(FIREBASE_CONFIG);
+          db = getFirestore(app);
+          cloudEnabled = true;
+        } catch (err) {
+          console.error(err);
+          cloudEnabled = false;
+        }
+      } else {
+        cloudEnabled = false;
+      }
+      updateConnectionBadge();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2800);
+    }
+
+    function getActiveScore() {
+      if (isManualScore) {
+        const parsed = Number(manualScoreValue);
+        return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+      }
+      return calculatedScoreValue;
+    }
+
+    function handleManualScoreInput(rawVal) {
+      const cleaned = String(rawVal).trim();
+      if (cleaned === '') {
+        isManualScore = true;
+        manualScoreValue = 0;
+        updateScoreModeUI();
+        saveDraft();
+        return;
+      }
+      const num = Number(cleaned);
+      if (!Number.isFinite(num)) return;
+      isManualScore = true;
+      manualScoreValue = Math.max(0, Number(num.toFixed(2)));
+      updateScoreModeUI();
+      saveDraft();
+    }
+
+    function syncScoreToCalculated() {
+      isManualScore = false;
+      manualScoreValue = calculatedScoreValue;
+      recalculateScore();
+      saveDraft();
+      showToast('Nilai akhir mengikuti hitungan otomatis.');
+    }
+
+    function updateScoreModeUI() {
+      const badge = document.getElementById('scoreModeBadge');
+      const syncBtn = document.getElementById('syncScoreBtn');
+      const hint = document.getElementById('calculatedScoreHint');
+      const gradeBadge = document.getElementById('gradeBadge');
+
+      hint.textContent = calculatedScoreValue;
+
+      if (isManualScore) {
+        badge.textContent = 'Manual';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950';
+        syncBtn.classList.remove('hidden');
+      } else {
+        badge.textContent = 'Otomatis';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900';
+        syncBtn.classList.add('hidden');
+      }
+
+      const activeScore = getActiveScore();
+      const matchedRule = getGradeByScore(activeScore);
+      gradeBadge.textContent = matchedRule.label;
+      gradeBadge.className = `inline-block px-3 py-0.5 rounded-full text-xs font-semibold ${matchedRule.badgeClass}`;
+    }
+
+    function formatRangeSummary() {
+      if (!tasmiRange.start && !tasmiRange.end) return '';
+      const s = tasmiRange.start ? `QS. ${tasmiRange.start.surahName}:${tasmiRange.start.ayahNum}` : 'Awal Juz';
+      const e = tasmiRange.end ? `QS. ${tasmiRange.end.surahName}:${tasmiRange.end.ayahNum}` : 'Akhir Juz';
+      return `${s} s/d ${e}`;
+    }
+
+    function updateTasmiRangeUI() {
+      const labelEl = document.getElementById('tasmiRangeLabel');
+      const clearBtn = document.getElementById('clearRangeBtn');
+      const summary = formatRangeSummary();
+      if (summary) {
+        labelEl.textContent = summary;
+        labelEl.className = 'font-bold text-emerald-900';
+        clearBtn.classList.remove('hidden');
+      } else {
+        labelEl.textContent = 'Satu Juz Penuh';
+        labelEl.className = 'text-emerald-800';
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function toggleAyahBoundary(surahNumber, surahName, ayahNum, globalNumber) {
+      const point = { surahNumber, surahName, ayahNum, globalNumber };
+      if (!tasmiRange.start || (tasmiRange.start && tasmiRange.end)) {
+        tasmiRange = { start: point, end: null };
+        showToast(`Batas Mulai: QS. ${surahName}:${ayahNum}. Klik ayat akhir untuk menutup.`);
+      } else {
+        if (globalNumber < tasmiRange.start.globalNumber) {
+          tasmiRange = { start: point, end: tasmiRange.start };
+        } else {
+          tasmiRange.end = point;
+        }
+        showToast(`Batas Tasmi': ${formatRangeSummary()}`);
+      }
+      updateTasmiRangeUI();
+      saveDraft();
+      renderMushaf();
+    }
+
+    function clearTasmiRange() {
+      tasmiRange = { start: null, end: null };
+      updateTasmiRangeUI();
+      saveDraft();
+      renderMushaf();
+      showToast('Batas ayat tasmi\' direset.');
+    }
+
+    function preparePrintSheet() {
+      const studentName = document.getElementById('studentName').value.trim() || '-';
+      const examinerName = document.getElementById('examinerName').value.trim() || '______________________';
+      const evalDate = document.getElementById('evalDate').value || '-';
+      const generalNotes = document.getElementById('generalNotesInput').value.trim() || '-';
+      const activeScore = getActiveScore();
+      const matchedRule = getGradeByScore(activeScore);
+      const rangeSummary = formatRangeSummary();
+
+      document.getElementById('printJuzNumber').textContent = currentJuz;
+      document.getElementById('printRangeInfo').textContent = rangeSummary ? `(${rangeSummary})` : '';
+      document.getElementById('printStudentName').textContent = studentName;
+      document.getElementById('printEvalDate').textContent = evalDate;
+      document.getElementById('printFinalScore').textContent = `${activeScore}${isManualScore ? ' *' : ''}`;
+      document.getElementById('printGradeLabel').textContent = matchedRule.label;
+      document.getElementById('printCountLupa').textContent = document.getElementById('countLupa').textContent;
+      document.getElementById('printCountJali').textContent = document.getElementById('countJali').textContent;
+      document.getElementById('printCountTajwid').textContent = document.getElementById('countTajwid').textContent;
+      document.getElementById('printGeneralNotes').textContent = generalNotes;
+      document.getElementById('printExaminerName').textContent = examinerName;
+
+      const entries = Object.entries(marks);
+      const recapList = getSurahRecapList(entries);
+      const recapEl = document.getElementById('printSurahRecap');
+      if (!recapList.length) {
+        recapEl.innerHTML = '<div class="text-slate-500">Tidak ada catatan kesalahan per surah.</div>';
+      } else {
+        recapEl.innerHTML = recapList.map((row, i) => {
+          const parts = [];
+          if (row.lupa) parts.push(`Lupa ${row.lupa}`);
+          if (row.jali) parts.push(`Lahn Jali ${row.jali}`);
+          if (row.tajwid) parts.push(`Tajwid ${row.tajwid}`);
+          return `
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+              <span><strong>${i + 1}. QS. ${row.surahName}</strong> — ${parts.join(', ') || 'Catatan'} (${row.words} kata)</span>
+              <span class="font-semibold text-rose-700">-${Number(row.deduction.toFixed(2))}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const errorEl = document.getElementById('printErrorList');
+      if (!entries.length) {
+        errorEl.innerHTML = '<div class="text-slate-500">Tidak ada kata yang ditandai (Sempurna).</div>';
+      } else {
+        errorEl.innerHTML = entries.map(([, m], idx) => {
+          const labels = (m.types || []).map(t => t === 'lupa' ? 'Lupa' : t === 'jali' ? 'Lahn Jali' : 'Tajwid').join(', ');
+          return `
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-1">
+              <div>
+                <strong>${idx + 1}. QS. ${m.surahName}:${m.ayahNum}</strong> — [${labels || 'Catatan'}]
+                ${m.note ? `<span class="italic text-slate-500">("${m.note}")</span>` : ''}
+              </div>
+              <span class="surah-title-font text-lg text-slate-900 shrink-0">${m.wordText}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function triggerPrint() {
+      preparePrintSheet();
+      window.print();
+    }
+
+    function requirePin(description, onSuccess) {
+      if (pinUnlocked) {
+        onSuccess();
+        return;
+      }
+      pendingPinAction = onSuccess;
+      document.getElementById('pinModalDesc').textContent = description;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+
+      const modal = document.getElementById('pinModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('pinInput').focus(), 60);
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById('pinModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingPinAction = null;
+    }
+
+    async function submitPinVerification(event) {
+      event.preventDefault();
+      const entered = document.getElementById('pinInput').value.trim();
+      if (!entered) return;
+
+      const sheetUrl = getActiveSheetWebAppUrl();
+      let verified = false;
+
+      if (sheetUrl && navigator.onLine) {
+        try {
+          const res = await postRecordToSheet(sheetUrl, { action: 'verifyPin', pin: entered });
+          if (res && res.status === 'success') {
+            verified = Boolean(res.valid);
+            if (verified) localStorage.setItem(STORAGE_PIN_HASH_KEY, btoa(entered));
+          } else {
+            const cachedPin = localStorage.getItem(STORAGE_PIN_HASH_KEY) ? atob(localStorage.getItem(STORAGE_PIN_HASH_KEY)) : FALLBACK_PIN;
+            verified = entered === cachedPin;
+          }
+        } catch (_) {
+          const cachedPin = localStorage.getItem(STORAGE_PIN_HASH_KEY) ? atob(localStorage.getItem(STORAGE_PIN_HASH_KEY)) : FALLBACK_PIN;
+          verified = entered === cachedPin;
+        }
+      } else {
+        const cachedPin = localStorage.getItem(STORAGE_PIN_HASH_KEY) ? atob(localStorage.getItem(STORAGE_PIN_HASH_KEY)) : FALLBACK_PIN;
+        verified = entered === cachedPin;
+      }
+
+      if (verified) {
+        pinUnlocked = true;
+        const action = pendingPinAction;
+        closePinModal();
+        showToast('PIN penguji terverifikasi.');
+        if (typeof action === 'function') action();
+      } else {
+        document.getElementById('pinErrorMsg').classList.remove('hidden');
+      }
+    }
+
+    function requestHistoryAccess() {
+      requirePin('Masukkan PIN / Kode Penguji untuk membuka menu Riwayat.', async () => {
+        await flushOfflineQueue(false);
+        await syncAllFromSheet(false);
+        openHistoryModal();
+      });
+    }
+
+    function requestEditHistoryRecord(id) {
+      requirePin('Masukkan PIN / Kode Penguji untuk membuka dan mengedit berkas peserta.', () => {
+        loadHistoryForEdit(id);
+      });
+    }
+
+    function requestDeleteHistoryRecord(id) {
+      requirePin('Masukkan PIN / Kode Penguji untuk menghapus berkas riwayat.', () => {
+        deleteHistoryItem(id);
+      });
+    }
+
+    function getLocalHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function setLocalHistory(list) {
+      localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list));
+      updateHistoryCount();
+    }
+
+    function updateHistoryCount() {
+      document.getElementById('historyCount').textContent = getLocalHistory().length;
+    }
+
+    async function syncAllFromSheet(notify = false) {
+      const sheetUrl = getActiveSheetWebAppUrl();
+      if (sheetUrl) {
+        try {
+          const res = await fetch(`${sheetUrl}?action=syncAll&t=${Date.now()}`, { method: 'GET' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+          if (json && json.status === 'success') {
+            if (Array.isArray(json.records)) {
+              const queueIds = new Set(getOfflineQueue().map(q => String(q.id)));
+              const localMap = new Map(getLocalHistory().map(r => [String(r.id), r]));
+              const remoteList = json.records.map(rec => {
+                const idStr = String(rec.id);
+                if (queueIds.has(idStr) && localMap.has(idStr)) {
+                  return localMap.get(idStr);
+                }
+                return {
+                  ...rec,
+                  id: Number(rec.id) || rec.id,
+                  updatedAt: Number(rec.updatedAt) || 0,
+                  marks: typeof rec.marks === 'string' ? JSON.parse(rec.marks || '{}') : (rec.marks || {})
+                };
+              });
+              // Keep queued new local items not yet on server
+              getLocalHistory().forEach(localRec => {
+                if (queueIds.has(String(localRec.id)) && !remoteList.some(r => String(r.id) === String(localRec.id))) {
+                  remoteList.unshift(localRec);
+                }
+              });
+              setLocalHistory(remoteList);
+            }
+
+            if (json.settings && json.settings.weights) {
+              weights = { ...weights, ...json.settings.weights };
+              localStorage.setItem(STORAGE_WEIGHTS_KEY, JSON.stringify(weights));
+              updateLegendWeights();
+            }
+            if (json.settings && Array.isArray(json.settings.grades) && json.settings.grades.length > 0) {
+              gradeRules = gradeRules.map(rule => {
+                const matched = json.settings.grades.find(g => rule.label.toLowerCase().includes(g.label.toLowerCase()) || g.label.toLowerCase().includes(rule.id));
+                return matched ? { ...rule, minScore: Number(matched.minScore) } : rule;
+              });
+              localStorage.setItem(STORAGE_GRADES_KEY, JSON.stringify(gradeRules));
+            }
+            recalculateScore();
+            if (document.getElementById('historyModal').classList.contains('flex')) {
+              renderHistoryList();
+            }
+            if (notify) showToast('Riwayat & pengaturan bobot disinkronkan dari Google Sheet.');
+            return;
+          }
+          throw new Error((json && json.message) || 'Format respons Sheet tidak valid');
+        } catch (err) {
+          console.error('Gagal sync dari Google Sheet:', err);
+          updateHistoryCount();
+          if (notify) showToast('Gagal memuat dari Google Sheet, menampilkan data lokal.');
+          return;
+        }
+      }
+
+      if (!cloudEnabled || !db) {
+        updateHistoryCount();
+        if (notify) showToast('Menampilkan riwayat tersimpan di perangkat.');
+        return;
+      }
+      try {
+        const q = query(collection(db, FIRESTORE_COLLECTION), orderBy('updatedAt', 'desc'));
+        const snap = await getDocs(q);
+        const cloudList = [];
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          cloudList.push({
+            ...data,
+            id: Number(data.id) || docSnap.id
+          });
+        });
+        setLocalHistory(cloudList);
+        if (notify) showToast('Riwayat disinkronkan dengan Firestore.');
+      } catch (err) {
+        console.error(err);
+        if (notify) showToast('Gagal memuat dari Firestore, menampilkan data lokal.');
+      }
+    }
+
+    async function postRecordToSheet(sheetWebAppUrl, payload) {
+      const res = await fetch(sheetWebAppUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function flushOfflineQueue(notify = false) {
+      const sheetUrl = getActiveSheetWebAppUrl();
+      const queue = getOfflineQueue();
+      if (!sheetUrl || !queue.length || !navigator.onLine) return;
+
+      const remaining = [];
+      let syncedCount = 0;
+      for (const item of queue) {
+        try {
+          const res = await postRecordToSheet(sheetUrl, item.payload);
+          if (res && (res.status === 'success' || res.status === 'conflict')) {
+            syncedCount++;
+          } else {
+            remaining.push(item);
+          }
+        } catch (_) {
+          remaining.push(item);
+        }
+      }
+      setOfflineQueue(remaining);
+      if (syncedCount > 0) {
+        if (notify) showToast(`${syncedCount} data antrean offline berhasil terkirim ke Google Sheet!`);
+        if (document.getElementById('historyModal').classList.contains('flex')) {
+          renderHistoryList();
+        }
+      }
+    }
+
+    async function saveToHistory() {
+      const studentName = document.getElementById('studentName').value.trim() || 'Tanpa Nama';
+      const examinerName = document.getElementById('examinerName').value.trim() || '-';
+      const evalDate = document.getElementById('evalDate').value || new Date().toISOString().slice(0, 10);
+      const generalNotes = document.getElementById('generalNotesInput').value.trim();
+      const score = String(getActiveScore());
+      const grade = document.getElementById('gradeBadge').textContent;
+
+      const list = getLocalHistory();
+      const prevRecord = editingHistoryId ? list.find(item => item.id === editingHistoryId) : null;
+      const expectedVersion = prevRecord ? (Number(prevRecord.updatedAt) || 0) : 0;
+
+      const recordId = editingHistoryId || `TSM-${Date.now()}`;
+      const nowTs = Date.now();
+      const recordData = {
+        id: recordId,
+        studentName,
+        examinerName,
+        evalDate,
+        juz: currentJuz,
+        rangeSummary: formatRangeSummary(),
+        score,
+        calculatedScore: calculatedScoreValue,
+        manualScore: isManualScore ? manualScoreValue : '',
+        isManualScore,
+        manualScoreValue,
+        calculatedScoreValue,
+        grade,
+        generalNotes,
+        marksCount: Object.keys(marks).length,
+        deductionTotal: Number(Math.max(0, weights.base - calculatedScoreValue).toFixed(2)),
+        marks: JSON.parse(JSON.stringify(marks)),
+        updatedAt: nowTs
+      };
+
+      // Simpan ke lokal lebih dulu agar aman
+      const updatedList = getLocalHistory();
+      if (editingHistoryId) {
+        const idx = updatedList.findIndex(item => String(item.id) === String(editingHistoryId));
+        if (idx !== -1) updatedList[idx] = recordData;
+        else updatedList.unshift(recordData);
+      } else {
+        updatedList.unshift(recordData);
+        editingHistoryId = recordId;
+      }
+      setLocalHistory(updatedList);
+      updateEditingBanner();
+      saveDraft();
+
+      const sheetWebAppUrl = getActiveSheetWebAppUrl();
+      if (sheetWebAppUrl) {
+        const upsertPayload = {
+          action: 'upsert',
+          expectedVersion,
+          forceOverwrite: false,
+          record: recordData
+        };
+
+        try {
+          if (!navigator.onLine) throw new Error('Perangkat sedang offline');
+          let result = await postRecordToSheet(sheetWebAppUrl, upsertPayload);
+
+          if (result && result.status === 'conflict') {
+            const serverActor = result.serverExaminer || 'penguji lain';
+            const serverScore = result.serverScore ?? '-';
+            const confirmOverwrite = confirm(
+              `Konflik Versi Terdeteksi!
+
+` +
+              `Berkas "${studentName}" sudah diperbarui oleh ${serverActor} (Nilai: ${serverScore}) di Google Sheet.
+
+` +
+              `Klik OK untuk MENIMPA data di Google Sheet dengan perubahan Anda, atau Batal untuk memuat versi terbaru dari Google Sheet.`
+            );
+            if (confirmOverwrite) {
+              result = await postRecordToSheet(sheetWebAppUrl, {
+                action: 'upsert',
+                expectedVersion,
+                forceOverwrite: true,
+                record: { ...recordData, updatedAt: Date.now() }
+              });
+            } else {
+              await syncAllFromSheet(true);
+              showToast('Penyimpanan dibatalkan. Riwayat disinkronkan dari Google Sheet.');
+              return;
+            }
+          }
+
+          if (!result || result.status !== 'success') {
+            throw new Error((result && result.message) || 'Gagal menyimpan ke Google Sheet');
+          }
+
+          if (result.version) {
+            recordData.updatedAt = Number(result.version);
+            const curList = getLocalHistory();
+            const i = curList.findIndex(item => String(item.id) === String(recordId));
+            if (i !== -1) {
+              curList[i] = recordData;
+              setLocalHistory(curList);
+            }
+          }
+
+          // Hapus dari antrean jika sebelumnya gagal
+          setOfflineQueue(getOfflineQueue().filter(q => String(q.id) !== String(recordId)));
+          showToast('Tersimpan ke Riwayat & Rincian Kesalahan Sheet!');
+          return;
+        } catch (err) {
+          console.error('Gagal kirim ke Sheet, masuk antrean offline:', err);
+          enqueueOfflineOp({ id: recordId, type: 'upsert', payload: upsertPayload });
+          showToast('Tersimpan di perangkat (masuk antrean kirim otomatis saat online).');
+          return;
+      }
+        }
+
+      if (cloudEnabled && db) {
+        try {
+          await setDoc(doc(db, FIRESTORE_COLLECTION, String(recordId)), recordData);
+          showToast('Tersimpan & tersinkron ke Firestore.');
+        } catch (err) {
+          console.error(err);
+          showToast('Tersimpan di perangkat (gagal sinkron Firestore).');
+        }
+      } else {
+        showToast('Hasil tasmi\' disimpan ke riwayat lokal.');
+      }
+    }
+
+    async function deleteHistoryItem(id) {
+      const filtered = getLocalHistory().filter(item => String(item.id) !== String(id));
+      setLocalHistory(filtered);
+
+      if (String(editingHistoryId) === String(id)) {
+        editingHistoryId = null;
+        updateEditingBanner();
+        saveDraft();
+      }
+
+      const sheetWebAppUrl = getActiveSheetWebAppUrl();
+      if (sheetWebAppUrl) {
+        const delPayload = { action: 'delete', id };
+        try {
+          if (!navigator.onLine) throw new Error('Offline');
+          await postRecordToSheet(sheetWebAppUrl, delPayload);
+          setOfflineQueue(getOfflineQueue().filter(q => String(q.id) !== String(id)));
+        } catch (err) {
+          enqueueOfflineOp({ id, type: 'delete', payload: delPayload });
+        }
+      }
+
+      if (cloudEnabled && db) {
+        try {
+          await deleteDoc(doc(db, FIRESTORE_COLLECTION, String(id)));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      renderHistoryList();
+      showToast('Berkas riwayat dihapus.');
+    }
+
+    async function pushWeightsToSheet() {
+      const sheetUrl = getActiveSheetWebAppUrl();
+      if (!sheetUrl) {
+        showToast('Masukkan URL Google Sheet Web App terlebih dahulu.');
+        return;
+      }
+      weights.base = Number(document.getElementById('inputBaseScore').value) || 100;
+      weights.lupa = Math.max(0, Number(document.getElementById('inputWeightLupa').value) || 0);
+      weights.jali = Math.max(0, Number(document.getElementById('inputWeightJali').value) || 0);
+      weights.tajwid = Math.max(0, Number(document.getElementById('inputWeightTajwid').value) || 0);
+
+      try {
+        const res = await postRecordToSheet(sheetUrl, {
+          action: 'saveWeights',
+          weights,
+          grades: gradeRules
+        });
+        if (res && res.status === 'success') {
+          showToast('Bobot & predikat berhasil dikirim ke tab Pengaturan_Bobot!');
+        } else {
+          throw new Error((res && res.message) || 'Gagal');
+        }
+      } catch (err) {
+        showToast('Gagal mengirim bobot ke Sheet: ' + err.message);
+      }
+    }
+
+    function updateEditingBanner() {
+      const banner = document.getElementById('editingRecordBanner');
+      const saveBtn = document.getElementById('saveHistoryBtn');
+      if (editingHistoryId) {
+        banner.classList.remove('hidden');
+        saveBtn.textContent = 'Update Riwayat';
+      } else {
+        banner.classList.add('hidden');
+        saveBtn.textContent = 'Simpan';
+      }
+    }
+
+    function startNewExam() {
+      const hasData =
+        document.getElementById('studentName').value.trim() !== '' ||
+        document.getElementById('generalNotesInput').value.trim() !== '' ||
+        Object.keys(marks).length > 0 ||
+        editingHistoryId !== null ||
+        isManualScore;
+
+      if (hasData && !confirm('Mulai ujian baru? Form santri, catatan umum, tanda kesalahan, dan nilai manual saat ini akan dikosongkan.')) {
+        return;
+      }
+
+      editingHistoryId = null;
+      marks = {};
+      tasmiRange = { start: null, end: null };
+      activeErrorFilter = 'all';
+      isManualScore = false;
+      manualScoreValue = weights.base;
+      document.getElementById('studentName').value = '';
+      document.getElementById('generalNotesInput').value = '';
+      document.getElementById('evalDate').valueAsDate = new Date();
+
+      updateEditingBanner();
+      updateTasmiRangeUI();
+      saveDraft();
+      renderMushaf();
+      recalculateScore();
+      showToast('Sesi Ujian Baru siap dimulai.');
+    }
+
+    function renderQuickNotesButtons() {
+      const container = document.getElementById('quickNotesContainer');
+      container.innerHTML = '';
+      QUICK_GENERAL_NOTES.forEach((noteText) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-left text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-950 border border-emerald-200/80 transition leading-snug';
+        btn.textContent = `+ ${noteText}`;
+        btn.onclick = () => appendQuickNote(noteText);
+        container.appendChild(btn);
+      });
+    }
+
+    function appendQuickNote(noteText) {
+      const textarea = document.getElementById('generalNotesInput');
+      const current = textarea.value.trim();
+      const formatted = noteText.startsWith('-') || noteText.startsWith('•') ? noteText : `- ${noteText}`;
+      if (!current) {
+        textarea.value = formatted;
+      } else if (!current.includes(noteText)) {
+        textarea.value = `${current}
+${formatted}`;
+      } else {
+        showToast('Catatan tersebut sudah ditambahkan.');
+        return;
+      }
+      saveDraft();
+      showToast('Catatan ditambahkan.');
+    }
+
+    function clearGeneralNotes() {
+      document.getElementById('generalNotesInput').value = '';
+      saveDraft();
+      showToast('Catatan umum dikosongkan.');
+    }
+
+    function applyBrandingToUI() {
+      const title = branding.title || DEFAULT_BRANDING.title;
+      const subtitle = branding.subtitle || DEFAULT_BRANDING.subtitle;
+
+      document.getElementById('pageTitle').textContent = `${title} — Penilaian Tasmi' Al-Qur'an`;
+      document.getElementById('brandTitleDisplay').textContent = title;
+      document.getElementById('brandSubtitleDisplay').textContent = subtitle;
+      document.getElementById('printBrandTitle').textContent = title;
+      document.getElementById('printBrandSubtitle').textContent = subtitle;
+
+      const logoImg = document.getElementById('brandLogoImg');
+      const printLogoImg = document.getElementById('printLogoImg');
+      const logoFallback = document.getElementById('brandLogoFallback');
+      const activeLogo = branding.logoDataUrl || DEFAULT_LOGO_DATA_URL;
+      if (activeLogo) {
+        logoImg.src = activeLogo;
+        logoImg.classList.remove('hidden');
+        printLogoImg.src = activeLogo;
+        printLogoImg.classList.remove('hidden');
+        logoFallback.classList.add('hidden');
+      } else {
+        logoImg.src = '';
+        logoImg.classList.add('hidden');
+        printLogoImg.src = '';
+        printLogoImg.classList.add('hidden');
+        logoFallback.textContent = title.charAt(0).toUpperCase() || 'M';
+        logoFallback.classList.remove('hidden');
+      }
+    }
+
+    function switchSettingsTab(tab) {
+      activeSettingsTab = tab;
+      const btnBranding = document.getElementById('tabBtnBranding');
+      const btnWeights = document.getElementById('tabBtnWeights');
+      const btnCloud = document.getElementById('tabBtnCloud');
+      const panelBranding = document.getElementById('tabPanelBranding');
+      const panelWeights = document.getElementById('tabPanelWeights');
+      const panelCloud = document.getElementById('tabPanelCloud');
+
+      const activeClass = 'py-2 px-2 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs transition';
+      const inactiveClass = 'py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-800 transition';
+
+      btnBranding.className = tab === 'branding' ? activeClass : inactiveClass;
+      btnWeights.className = tab === 'weights' ? activeClass : inactiveClass;
+      btnCloud.className = tab === 'cloud' ? activeClass : inactiveClass;
+
+      panelBranding.classList.toggle('hidden', tab !== 'branding');
+      panelWeights.classList.toggle('hidden', tab !== 'weights');
+      panelCloud.classList.toggle('hidden', tab !== 'cloud');
+    }
+
+    function openSettingsModal(initialTab = 'branding') {
+      tempLogoDataUrl = branding.logoDataUrl || DEFAULT_LOGO_DATA_URL;
+      document.getElementById('inputBrandTitle').value = branding.title || '';
+      document.getElementById('inputBrandSubtitle').value = branding.subtitle || '';
+      document.getElementById('inputLogoFile').value = '';
+      updatePreviewLogo();
+
+      document.getElementById('inputBaseScore').value = weights.base;
+      document.getElementById('inputWeightLupa').value = weights.lupa;
+      document.getElementById('inputWeightJali').value = weights.jali;
+      document.getElementById('inputWeightTajwid').value = weights.tajwid;
+      renderGradeRulesForm();
+
+      document.getElementById('inputSheetWebAppUrl').value = getActiveSheetWebAppUrl();
+
+      switchSettingsTab(initialTab);
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function clearSheetWebAppUrl() {
+      document.getElementById('inputSheetWebAppUrl').value = '';
+      localStorage.removeItem(STORAGE_SHEET_URL_KEY);
+      updateConnectionBadge();
+      showToast('Koneksi Google Sheet diputuskan.');
+    }
+
+    function updatePreviewLogo() {
+      const previewImg = document.getElementById('previewLogoImg');
+      const statusText = document.getElementById('previewLogoStatus');
+      if (tempLogoDataUrl) {
+        previewImg.src = tempLogoDataUrl;
+        previewImg.classList.remove('hidden');
+        statusText.textContent = tempLogoDataUrl === DEFAULT_LOGO_DATA_URL ? 'Logo MTQ Darussalam aktif' : 'Logo kustom siap disimpan';
+      } else {
+        previewImg.src = '';
+        previewImg.classList.add('hidden');
+        statusText.textContent = 'Belum ada gambar logo';
+      }
+    }
+
+    function handleLogoFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 1500000) {
+        showToast('Ukuran logo maksimal 1.5 MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        tempLogoDataUrl = e.target.result;
+        updatePreviewLogo();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function restoreDefaultBranding() {
+      tempLogoDataUrl = DEFAULT_LOGO_DATA_URL;
+      document.getElementById('inputBrandTitle').value = DEFAULT_BRANDING.title;
+      document.getElementById('inputBrandSubtitle').value = DEFAULT_BRANDING.subtitle;
+      document.getElementById('inputLogoFile').value = '';
+      updatePreviewLogo();
+      showToast('Identitas & logo bawaan dipulihkan.');
+    }
+
+    function saveSettings() {
+      branding.title = document.getElementById('inputBrandTitle').value.trim() || DEFAULT_BRANDING.title;
+      branding.subtitle = document.getElementById('inputBrandSubtitle').value.trim() || DEFAULT_BRANDING.subtitle;
+      branding.logoDataUrl = tempLogoDataUrl || DEFAULT_LOGO_DATA_URL;
+
+      try {
+        localStorage.setItem(STORAGE_BRANDING_KEY, JSON.stringify(branding));
+      } catch (_) {
+        showToast('Ukuran logo terlalu besar untuk penyimpanan lokal.');
+      }
+
+      weights.base = Number(document.getElementById('inputBaseScore').value) || 100;
+      weights.lupa = Math.max(0, Number(document.getElementById('inputWeightLupa').value) || 0);
+      weights.jali = Math.max(0, Number(document.getElementById('inputWeightJali').value) || 0);
+      weights.tajwid = Math.max(0, Number(document.getElementById('inputWeightTajwid').value) || 0);
+
+      gradeRules = gradeRules.map((rule, idx) => {
+        const labelInput = document.querySelector(`[data-grade-label="${idx}"]`);
+        const minInput = document.querySelector(`[data-grade-min="${idx}"]`);
+        return {
+          ...rule,
+          label: (labelInput ? labelInput.value.trim() : '') || rule.label,
+          minScore: minInput && minInput.value !== '' ? Number(minInput.value) : rule.minScore
+        };
+      });
+
+      const inputSheetUrl = document.getElementById('inputSheetWebAppUrl').value.trim();
+      if (inputSheetUrl) {
+        localStorage.setItem(STORAGE_SHEET_URL_KEY, inputSheetUrl);
+      } else {
+        localStorage.removeItem(STORAGE_SHEET_URL_KEY);
+      }
+
+      localStorage.setItem(STORAGE_WEIGHTS_KEY, JSON.stringify(weights));
+      localStorage.setItem(STORAGE_GRADES_KEY, JSON.stringify(gradeRules));
+
+      applyBrandingToUI();
+      updateLegendWeights();
+      updateConnectionBadge();
+      recalculateScore();
+      closeSettingsModal();
+      showToast('Pengaturan berhasil disimpan.');
+    }
+
+    function toArabicDigits(num) {
+      const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      return String(num).replace(/\d/g, d => arabicDigits[d]);
+    }
+
+    function normalizeArabicForCompare(str) {
+      return str
+        .replace(/[﻿​-‍]/g, '')
+        .replace(/[ً-ٰٟۖ-ۭ]/g, '')
+        .replace(/[ٱأإآ]/g, 'ا')
+        .trim();
+    }
+
+    function stripLeadingBasmalah(text, surahNumber, ayahInSurah) {
+      if (ayahInSurah !== 1 || surahNumber === 1 || surahNumber === 9) {
+        return text.trim();
+      }
+      const cleaned = text.replace(/^[﻿​-‍\s]+/, '');
+      const tokens = cleaned.split(/\s+/);
+      if (tokens.length >= 4) {
+        const firstFourNormalized = tokens.slice(0, 4).map(normalizeArabicForCompare).join(' ');
+        if (firstFourNormalized === 'بسم الله الرحمن الرحيم') {
+          return tokens.slice(4).join(' ').trim();
+        }
+      }
+      return cleaned.trim();
+    }
+
+    function initControls() {
+      const juzSelect = document.getElementById('juzSelect');
+      const historyJuzFilter = document.getElementById('historyJuzFilter');
+      for (let i = 1; i <= 30; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `Juz ${i}`;
+        if (i === currentJuz) opt.selected = true;
+        juzSelect.appendChild(opt);
+
+        const hOpt = document.createElement('option');
+        hOpt.value = i;
+        hOpt.textContent = `Juz ${i}`;
+        historyJuzFilter.appendChild(hOpt);
+      }
+      juzSelect.addEventListener('change', (e) => {
+        currentJuz = Number(e.target.value);
+        tasmiRange = { start: null, end: null };
+        updateTasmiRangeUI();
+        saveDraft();
+        loadJuz(currentJuz);
+      });
+
+      document.getElementById('surahFilter').addEventListener('change', () => {
+        document.getElementById('pageFilter').value = 'all';
+        renderMushaf();
+      });
+      document.getElementById('pageFilter').addEventListener('change', () => {
+        document.getElementById('surahFilter').value = 'all';
+        renderMushaf();
+      });
+      document.getElementById('evalDate').valueAsDate = new Date();
+    }
+
+    function saveJuzToLocalCache(juz, ayahs) {
+      try {
+        localStorage.setItem(JUZ_CACHE_PREFIX + juz, JSON.stringify(ayahs));
+      } catch (e) {
+        Object.keys(localStorage).forEach(k => {
+          if (k.startsWith(JUZ_CACHE_PREFIX) && k !== JUZ_CACHE_PREFIX + juz) {
+            localStorage.removeItem(k);
+          }
+        });
+        try {
+          localStorage.setItem(JUZ_CACHE_PREFIX + juz, JSON.stringify(ayahs));
+        } catch (_) {}
+      }
+    }
+
+    function getJuzFromLocalCache(juz) {
+      try {
+        const raw = localStorage.getItem(JUZ_CACHE_PREFIX + juz);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function loadJuz(juz) {
+      const container = document.getElementById('mushafContainer');
+      const badge = document.getElementById('dataSourceBadge');
+      document.getElementById('juzSelect').value = String(juz);
+      container.innerHTML = `<div class="py-16 text-center text-slate-400 text-sm">Memuat Juz ${juz}...</div>`;
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/juz/${juz}/quran-uthmani`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.code !== 200 || !json.data || !Array.isArray(json.data.ayahs)) {
+          throw new Error('Format API tidak valid');
+        }
+        currentJuzAyahs = json.data.ayahs;
+        saveJuzToLocalCache(juz, currentJuzAyahs);
+        badge.textContent = `Juz ${juz} • Siap Offline`;
+      } catch (err) {
+        const cached = getJuzFromLocalCache(juz);
+        if (cached && cached.length > 0) {
+          currentJuzAyahs = cached;
+          badge.textContent = `Juz ${juz} • Mode Offline`;
+        } else {
+          currentJuzAyahs = OFFLINE_FALLBACK_JUZ_30;
+          badge.textContent = `Juz 30 • Sampel Offline`;
+        }
+      }
+
+      populateSurahAndPageFilters();
+      renderMushaf();
+    }
+
+    function populateSurahAndPageFilters() {
+      const filter = document.getElementById('surahFilter');
+      filter.innerHTML = '<option value="all">Semua Surah</option>';
+      const seen = new Set();
+
+      const pageFilter = document.getElementById('pageFilter');
+      pageFilter.innerHTML = '<option value="all">Semua Halaman</option>';
+      const seenPages = new Set();
+
+      currentJuzAyahs.forEach(a => {
+        if (!seen.has(a.surah.number)) {
+          seen.add(a.surah.number);
+          const opt = document.createElement('option');
+          opt.value = a.surah.number;
+          opt.textContent = `${a.surah.number}. ${a.surah.englishName}`;
+          filter.appendChild(opt);
+        }
+        if (a.page && !seenPages.has(a.page)) {
+          seenPages.add(a.page);
+          const pOpt = document.createElement('option');
+          pOpt.value = a.page;
+          pOpt.textContent = `Halaman ${a.page}`;
+          pageFilter.appendChild(pOpt);
+        }
+      });
+    }
+
+    function renderMushaf() {
+      const container = document.getElementById('mushafContainer');
+      const selectedSurah = document.getElementById('surahFilter').value;
+      const selectedPage = document.getElementById('pageFilter').value;
+
+      let filteredAyahs = currentJuzAyahs;
+      if (selectedSurah !== 'all') {
+        filteredAyahs = filteredAyahs.filter(a => String(a.surah.number) === selectedSurah);
+      }
+      if (selectedPage !== 'all') {
+        filteredAyahs = filteredAyahs.filter(a => String(a.page) === selectedPage);
+      }
+
+      if (!filteredAyahs.length) {
+        container.innerHTML = '<div class="py-12 text-center text-slate-400 text-sm">Tidak ada ayat untuk ditampilkan.</div>';
+        return;
+      }
+
+      const groups = [];
+      filteredAyahs.forEach(ayah => {
+        let lastGroup = groups[groups.length - 1];
+        if (!lastGroup || lastGroup.surah.number !== ayah.surah.number) {
+          lastGroup = { surah: ayah.surah, ayahs: [] };
+          groups.push(lastGroup);
+        }
+        lastGroup.ayahs.push(ayah);
+      });
+
+      container.innerHTML = '';
+
+      groups.forEach(group => {
+        const surahBlock = document.createElement('div');
+        surahBlock.className = 'border border-slate-200/80 rounded-2xl overflow-hidden bg-amber-50/20';
+
+        const startsAtFirstAyah = group.ayahs[0].numberInSurah === 1;
+        const showBasmalahHeader = startsAtFirstAyah && group.surah.number !== 1 && group.surah.number !== 9;
+        const pageInfo = group.ayahs[0].page ? ` • Hal. ${group.ayahs[0].page}` : '';
+
+        const headerHtml = `
+          <div class="bg-gradient-to-l from-emerald-900 via-emerald-800 to-emerald-900 text-white px-5 py-3.5 text-center">
+            <div class="surah-title-font text-2xl sm:text-3xl font-bold">${group.surah.name}</div>
+            <div class="text-xs text-emerald-200 mt-0.5">QS. ${group.surah.englishName} (${group.surah.number})${pageInfo}</div>
+          </div>
+          ${showBasmalahHeader ? `
+            <div class="surah-title-font text-center text-2xl sm:text-3xl text-emerald-950 py-3.5 bg-emerald-50/70 border-b border-emerald-100 select-none">
+              بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+            </div>
+          ` : ''}
+        `;
+
+        const bodyDiv = document.createElement('div');
+        bodyDiv.className = 'quran-text p-4 sm:p-6 text-slate-900';
+        bodyDiv.style.fontSize = `${fontSizePx}px`;
+
+        group.ayahs.forEach(ayah => {
+          const cleanText = stripLeadingBasmalah(ayah.text, group.surah.number, ayah.numberInSurah);
+          const words = cleanText.split(/\s+/).filter(Boolean);
+
+          const isStartAyah = tasmiRange.start && tasmiRange.start.globalNumber === ayah.number;
+          const isEndAyah = tasmiRange.end && tasmiRange.end.globalNumber === ayah.number;
+          const inRange = tasmiRange.start && tasmiRange.end &&
+            ayah.number >= tasmiRange.start.globalNumber && ayah.number <= tasmiRange.end.globalNumber;
+
+          if (isStartAyah) {
+            const startTag = document.createElement('span');
+            startTag.className = 'inline-block text-[11px] font-sans font-bold bg-emerald-700 text-white px-2 py-0.5 rounded-md mx-1 align-middle';
+            startTag.textContent = 'MULAI';
+            bodyDiv.appendChild(startTag);
+          }
+
+          words.forEach((word, wIdx) => {
+            const wordKey = `${group.surah.number}:${ayah.numberInSurah}:${wIdx}`;
+            const span = document.createElement('span');
+            span.id = `word-${wordKey.replace(/:/g, '-')}`;
+            span.className = 'word-token' + (inRange ? ' bg-emerald-100/50' : '');
+            span.textContent = word;
+
+            const mark = marks[wordKey];
+            if (mark && mark.types && mark.types.length > 0) {
+              if (mark.types.length > 1) {
+                span.classList.add('err-multi');
+              } else if (mark.types.includes('lupa')) {
+                span.classList.add('err-lupa');
+              } else if (mark.types.includes('jali')) {
+                span.classList.add('err-jali');
+              } else if (mark.types.includes('tajwid')) {
+                span.classList.add('err-tajwid');
+              }
+
+              const dotStack = document.createElement('span');
+              dotStack.className = 'dot-stack';
+              if (mark.types.includes('lupa')) {
+                dotStack.innerHTML += '<span class="dot-indicator bg-red-600"></span>';
+              }
+              if (mark.types.includes('jali')) {
+                dotStack.innerHTML += '<span class="dot-indicator bg-orange-500"></span>';
+              }
+              if (mark.types.includes('tajwid')) {
+                dotStack.innerHTML += '<span class="dot-indicator bg-yellow-500"></span>';
+              }
+              span.appendChild(dotStack);
+            }
+
+            span.addEventListener('click', () => {
+              openWordModal({
+                wordKey,
+                surahName: group.surah.englishName,
+                surahNumber: group.surah.number,
+                ayahNum: ayah.numberInSurah,
+                wordText: word
+              });
+            });
+
+            // Klik kanan pada kata bertanda untuk hapus cepat 1-klik
+            span.addEventListener('contextmenu', (e) => {
+              if (marks[wordKey]) {
+                e.preventDefault();
+                quickRemoveWordMark(wordKey);
+              }
+            });
+
+            bodyDiv.appendChild(span);
+            bodyDiv.appendChild(document.createTextNode(' '));
+          });
+
+          const endMarker = document.createElement('span');
+          endMarker.className = 'inline-block font-normal mx-1 select-none cursor-pointer rounded-md px-1 transition ' +
+            (isStartAyah || isEndAyah ? 'bg-emerald-700 text-white font-bold' : 'text-emerald-800 hover:bg-emerald-100');
+          endMarker.style.fontSize = `${Math.max(18, fontSizePx - 4)}px`;
+          endMarker.title = 'Klik untuk menandai Batas Mulai / Selesai Tasmi\'';
+          endMarker.textContent = `﴿${toArabicDigits(ayah.numberInSurah)}﴾`;
+          endMarker.addEventListener('click', () => {
+            toggleAyahBoundary(group.surah.number, group.surah.englishName, ayah.numberInSurah, ayah.number);
+          });
+          bodyDiv.appendChild(endMarker);
+
+          if (isEndAyah) {
+            const endTag = document.createElement('span');
+            endTag.className = 'inline-block text-[11px] font-sans font-bold bg-rose-700 text-white px-2 py-0.5 rounded-md mx-1 align-middle';
+            endTag.textContent = 'SELESAI';
+            bodyDiv.appendChild(endTag);
+          }
+
+          bodyDiv.appendChild(document.createTextNode(' '));
+        });
+
+        surahBlock.innerHTML = headerHtml;
+        surahBlock.appendChild(bodyDiv);
+        container.appendChild(surahBlock);
+      });
+    }
+
+    function quickRemoveWordMark(wordKey) {
+      if (!marks[wordKey]) return;
+      delete marks[wordKey];
+      saveDraft();
+      renderMushaf();
+      recalculateScore();
+      showToast('Tanda kesalahan pada kata dihapus.');
+    }
+
+    function changeFontSize(delta) {
+      fontSizePx = Math.min(46, Math.max(20, fontSizePx + delta));
+      renderMushaf();
+    }
+
+    function resetFontSize() {
+      fontSizePx = 28;
+      renderMushaf();
+    }
+
+    function openWordModal(payload) {
+      activeWordPayload = payload;
+      document.getElementById('modalRefLabel').textContent = `QS. ${payload.surahName}: ${payload.ayahNum}`;
+      document.getElementById('modalArabicWord').textContent = payload.wordText;
+      document.getElementById('modalWeightLupa').textContent = `-${weights.lupa}`;
+      document.getElementById('modalWeightJali').textContent = `-${weights.jali}`;
+      document.getElementById('modalWeightTajwid').textContent = `-${weights.tajwid}`;
+
+      const existing = marks[payload.wordKey] || { types: [], note: '' };
+      document.getElementById('chkLupa').checked = existing.types.includes('lupa');
+      document.getElementById('chkJali').checked = existing.types.includes('jali');
+      document.getElementById('chkTajwid').checked = existing.types.includes('tajwid');
+      document.getElementById('modalNoteInput').value = existing.note || '';
+
+      const modal = document.getElementById('wordModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWordModal() {
+      const modal = document.getElementById('wordModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeWordPayload = null;
+    }
+
+    function selectAllErrorsInModal() {
+      document.getElementById('chkLupa').checked = true;
+      document.getElementById('chkJali').checked = true;
+      document.getElementById('chkTajwid').checked = true;
+    }
+
+    function saveWordMark() {
+      if (!activeWordPayload) return;
+      const types = [];
+      if (document.getElementById('chkLupa').checked) types.push('lupa');
+      if (document.getElementById('chkJali').checked) types.push('jali');
+      if (document.getElementById('chkTajwid').checked) types.push('tajwid');
+      const note = document.getElementById('modalNoteInput').value.trim();
+
+      if (types.length === 0 && !note) {
+        delete marks[activeWordPayload.wordKey];
+      } else {
+        marks[activeWordPayload.wordKey] = {
+          types,
+          note,
+          surahName: activeWordPayload.surahName,
+          surahNumber: activeWordPayload.surahNumber,
+          ayahNum: activeWordPayload.ayahNum,
+          wordText: activeWordPayload.wordText
+        };
+      }
+
+      closeWordModal();
+      saveDraft();
+      renderMushaf();
+      recalculateScore();
+    }
+
+    function clearWordMark() {
+      if (!activeWordPayload) return;
+      delete marks[activeWordPayload.wordKey];
+      closeWordModal();
+      saveDraft();
+      renderMushaf();
+      recalculateScore();
+    }
+
+    function getGradeByScore(score) {
+      const sorted = [...gradeRules].sort((a, b) => Number(b.minScore) - Number(a.minScore));
+      for (const rule of sorted) {
+        if (score >= Number(rule.minScore)) {
+          return rule;
+        }
+      }
+      return sorted[sorted.length - 1] || DEFAULT_GRADES[DEFAULT_GRADES.length - 1];
+    }
+
+    function getSurahRecapList(entries) {
+      const map = new Map();
+      entries.forEach(([wordKey, item]) => {
+        const key = item.surahNumber ? `${item.surahNumber}:${item.surahName}` : item.surahName || 'Lainnya';
+        if (!map.has(key)) {
+          map.set(key, {
+            surahNumber: item.surahNumber || Number(String(wordKey).split(':')[0]) || 0,
+            surahName: item.surahName || 'Surah',
+            words: 0,
+            lupa: 0,
+            jali: 0,
+            tajwid: 0,
+            deduction: 0
+          });
+        }
+        const row = map.get(key);
+        row.words += 1;
+        const types = item.types || [];
+        if (types.includes('lupa')) { row.lupa += 1; row.deduction += weights.lupa; }
+        if (types.includes('jali')) { row.jali += 1; row.deduction += weights.jali; }
+        if (types.includes('tajwid')) { row.tajwid += 1; row.deduction += weights.tajwid; }
+      });
+
+      return Array.from(map.values()).sort((a, b) => {
+        const totalA = a.lupa + a.jali + a.tajwid;
+        const totalB = b.lupa + b.jali + b.tajwid;
+        if (totalB !== totalA) return totalB - totalA;
+        return a.surahNumber - b.surahNumber;
+      });
+    }
+
+    function renderSurahRecap(entries) {
+      const container = document.getElementById('surahRecapContainer');
+      const countEl = document.getElementById('surahRecapCount');
+      const list = getSurahRecapList(entries);
+
+      countEl.textContent = `${list.length} surah`;
+
+      if (!list.length) {
+        container.innerHTML = '<p class="text-slate-400 text-center py-4">Belum ada rekap surah.</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(row => {
+        const totalErrors = row.lupa + row.jali + row.tajwid;
+        const parts = [];
+        if (row.lupa) parts.push(`Lupa ${row.lupa}`);
+        if (row.jali) parts.push(`Jali ${row.jali}`);
+        if (row.tajwid) parts.push(`Tajwid ${row.tajwid}`);
+
+        return `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${row.surahNumber ? `${row.surahNumber}. ` : ''}QS. ${row.surahName}</div>
+              <div class="text-[11px] text-slate-500">${parts.length ? parts.join(' • ') : 'Catatan saja'} (${row.words} kata)</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-bold text-slate-900">${totalErrors} titik</div>
+              <div class="text-[11px] font-semibold text-rose-600">-${Number(row.deduction.toFixed(2))}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setErrorFilter(filter) {
+      activeErrorFilter = filter;
+      updateErrorFilterButtons();
+      renderErrorList(Object.entries(marks));
+    }
+
+    function updateErrorFilterButtons() {
+      document.querySelectorAll('.error-filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === activeErrorFilter;
+        btn.className = isActive
+          ? 'error-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-700 text-white transition'
+          : 'error-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+    }
+
+    function recalculateScore() {
+      let countLupa = 0;
+      let countJali = 0;
+      let countTajwid = 0;
+
+      const entries = Object.entries(marks);
+      entries.forEach(([, item]) => {
+        const types = item.types || [];
+        if (types.includes('lupa')) countLupa++;
+        if (types.includes('jali')) countJali++;
+        if (types.includes('tajwid')) countTajwid++;
+      });
+
+      const deduction = (countLupa * weights.lupa) + (countJali * weights.jali) + (countTajwid * weights.tajwid);
+      calculatedScoreValue = Math.max(0, Number((weights.base - deduction).toFixed(2)));
+
+      document.getElementById('countLupa').textContent = countLupa;
+      document.getElementById('countJali').textContent = countJali;
+      document.getElementById('countTajwid').textContent = countTajwid;
+      document.getElementById('totalMarkedWords').textContent = `${entries.length} kata`;
+
+      document.getElementById('filterCountAll').textContent = entries.length;
+      document.getElementById('filterCountLupa').textContent = countLupa;
+      document.getElementById('filterCountJali').textContent = countJali;
+      document.getElementById('filterCountTajwid').textContent = countTajwid;
+
+      const scoreInput = document.getElementById('finalScoreInput');
+      if (!isManualScore) {
+        scoreInput.value = calculatedScoreValue;
+      } else if (document.activeElement !== scoreInput) {
+        scoreInput.value = manualScoreValue;
+      }
+
+      updateScoreModeUI();
+      updateErrorFilterButtons();
+      renderSurahRecap(entries);
+      renderErrorList(entries);
+    }
+
+    function renderErrorList(entries) {
+      const container = document.getElementById('errorListContainer');
+      const filtered = activeErrorFilter === 'all'
+        ? entries
+        : entries.filter(([, item]) => (item.types || []).includes(activeErrorFilter));
+
+      if (!entries.length) {
+        container.innerHTML = '<p class="text-slate-400 text-center py-8">Belum ada kata yang ditandai.</p>';
+        return;
+      }
+
+      if (!filtered.length) {
+        container.innerHTML = '<p class="text-slate-400 text-center py-8">Tidak ada kata pada filter ini.</p>';
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach(([wordKey, item]) => {
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/60 cursor-pointer transition relative group';
+        div.onclick = (e) => {
+          if (e.target.closest('.quick-del-btn')) return;
+          const el = document.getElementById(`word-${wordKey.replace(/:/g, '-')}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.remove('word-flash');
+            void el.offsetWidth;
+            el.classList.add('word-flash');
+          }
+        };
+
+        const badges = (item.types || []).map(t => {
+          if (t === 'lupa') return '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Lupa</span>';
+          if (t === 'jali') return '<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 font-semibold">Lahn Jali</span>';
+          if (t === 'tajwid') return '<span class="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-800 font-semibold">Tajwid</span>';
+          return '';
+        }).join(' ');
+
+        div.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-semibold text-slate-700">QS. ${item.surahName}: ${item.ayahNum}</span>
+            <div class="flex items-center gap-2">
+              <span class="surah-title-font text-xl text-slate-900">${item.wordText}</span>
+              <button type="button" onclick="quickRemoveWordMark('${wordKey}')" title="Hapus tanda ini" class="quick-del-btn w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white font-bold flex items-center justify-center transition">&times;</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1 mb-1">${badges}</div>
+          ${item.note ? `<div class="text-slate-500 italic">"${item.note}"</div>` : ''}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function resetCurrentEvaluation() {
+      if (!confirm('Reset nilai, tanda kesalahan, dan catatan umum pada sesi ini?')) return;
+      marks = {};
+      tasmiRange = { start: null, end: null };
+      editingHistoryId = null;
+      activeErrorFilter = 'all';
+      isManualScore = false;
+      manualScoreValue = weights.base;
+      document.getElementById('generalNotesInput').value = '';
+      updateEditingBanner();
+      updateTasmiRangeUI();
+      saveDraft();
+      renderMushaf();
+      recalculateScore();
+      showToast('Penilaian berhasil direset.');
+    }
+
+    function renderGradeRulesForm() {
+      const container = document.getElementById('gradeRulesFormContainer');
+      container.innerHTML = gradeRules.map((rule, idx) => `
+        <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div class="col-span-7">
+            <label class="text-[11px] text-slate-500 block mb-0.5">Nama Predikat</label>
+            <input type="text" data-grade-label="${idx}" value="${rule.label}" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium" />
+          </div>
+          <div class="col-span-5">
+            <label class="text-[11px] text-slate-500 block mb-0.5">Skor Min.</label>
+            <input type="number" step="1" min="0" max="200" data-grade-min="${idx}" value="${rule.minScore}" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetDefaultSettings() {
+      weights = { ...DEFAULT_WEIGHTS };
+      gradeRules = JSON.parse(JSON.stringify(DEFAULT_GRADES));
+      document.getElementById('inputBaseScore').value = weights.base;
+      document.getElementById('inputWeightLupa').value = weights.lupa;
+      document.getElementById('inputWeightJali').value = weights.jali;
+      document.getElementById('inputWeightTajwid').value = weights.tajwid;
+      renderGradeRulesForm();
+      showToast('Pengaturan standar dimuat ke form.');
+    }
+
+    function updateLegendWeights() {
+      document.getElementById('legendLupa').textContent = `-${weights.lupa}`;
+      document.getElementById('legendJali').textContent = `-${weights.jali}`;
+      document.getElementById('legendTajwid').textContent = `-${weights.tajwid}`;
+    }
+
+    function saveDraft() {
+      const payload = {
+        currentJuz,
+        editingHistoryId,
+        isManualScore,
+        manualScoreValue,
+        tasmiRange,
+        studentName: document.getElementById('studentName').value,
+        examinerName: document.getElementById('examinerName').value,
+        evalDate: document.getElementById('evalDate').value,
+        generalNotes: document.getElementById('generalNotesInput').value,
+        marks
+      };
+      localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(payload));
+    }
+
+    function loadSavedState() {
+      try {
+        const savedBranding = localStorage.getItem(STORAGE_BRANDING_KEY);
+        if (savedBranding) branding = { ...DEFAULT_BRANDING, ...JSON.parse(savedBranding) };
+      } catch (_) {}
+      applyBrandingToUI();
+
+      try {
+        const savedWeights = localStorage.getItem(STORAGE_WEIGHTS_KEY);
+        if (savedWeights) weights = { ...DEFAULT_WEIGHTS, ...JSON.parse(savedWeights) };
+      } catch (_) {}
+      updateLegendWeights();
+
+      try {
+        const savedGrades = localStorage.getItem(STORAGE_GRADES_KEY);
+        if (savedGrades) {
+          const parsedGrades = JSON.parse(savedGrades);
+          if (Array.isArray(parsedGrades) && parsedGrades.length > 0) {
+            gradeRules = parsedGrades;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const savedDraft = localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (savedDraft) {
+          const parsed = JSON.parse(savedDraft);
+          if (parsed.currentJuz) currentJuz = parsed.currentJuz;
+          if (parsed.editingHistoryId) editingHistoryId = parsed.editingHistoryId;
+          if (typeof parsed.isManualScore === 'boolean') isManualScore = parsed.isManualScore;
+          if (parsed.manualScoreValue !== undefined) manualScoreValue = Number(parsed.manualScoreValue) || 0;
+          if (parsed.tasmiRange) tasmiRange = parsed.tasmiRange;
+          if (parsed.studentName) document.getElementById('studentName').value = parsed.studentName;
+          if (parsed.examinerName) document.getElementById('examinerName').value = parsed.examinerName;
+          if (parsed.evalDate) document.getElementById('evalDate').value = parsed.evalDate;
+          if (parsed.generalNotes) document.getElementById('generalNotesInput').value = parsed.generalNotes;
+          if (parsed.marks) marks = parsed.marks;
+        }
+      } catch (_) {}
+
+      updateEditingBanner();
+      updateTasmiRangeUI();
+      updateHistoryCount();
+      updateConnectionBadge();
+    }
+
+    async function loadHistoryForEdit(id) {
+      const item = getLocalHistory().find(rec => String(rec.id) === String(id));
+      if (!item) return;
+
+      editingHistoryId = item.id;
+      activeErrorFilter = 'all';
+      tasmiRange = { start: null, end: null };
+      document.getElementById('studentName').value = item.studentName || '';
+      document.getElementById('examinerName').value = item.examinerName || '';
+      if (item.evalDate) {
+        document.getElementById('evalDate').value = item.evalDate;
+      }
+      document.getElementById('generalNotesInput').value = item.generalNotes || '';
+      marks = item.marks ? JSON.parse(JSON.stringify(item.marks)) : {};
+
+      if (typeof item.isManualScore === 'boolean') {
+        isManualScore = item.isManualScore;
+        manualScoreValue = Number(item.manualScoreValue ?? item.score ?? 0) || 0;
+      } else {
+        isManualScore = false;
+        manualScoreValue = Number(item.score ?? 0) || 0;
+      }
+
+      updateEditingBanner();
+      updateTasmiRangeUI();
+      recalculateScore();
+      saveDraft();
+      closeHistoryModal();
+
+      if (item.juz && Number(item.juz) !== Number(currentJuz)) {
+        currentJuz = Number(item.juz);
+        await loadJuz(currentJuz);
+      } else {
+        renderMushaf();
+      }
+
+      showToast(`Berkas ${item.studentName} dimuat untuk diedit.`);
+    }
+
+    function openHistoryModal() {
+      document.getElementById('historySearchInput').value = '';
+      document.getElementById('historyJuzFilter').value = 'all';
+      renderHistoryList();
+      const modal = document.getElementById('historyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('historyListContainer');
+      const allList = getLocalHistory();
+      const queue = getOfflineQueue();
+      const queueIds = new Set(queue.map(q => String(q.id)));
+
+      // Update Pending Queue Banner
+      const pendingInfo = document.getElementById('pendingSyncInfo');
+      const retryBtn = document.getElementById('btnRetryQueue');
+      if (queue.length > 0) {
+        pendingInfo.textContent = `${queue.length} data menunggu sinkronisasi ke Google Sheet`;
+        pendingInfo.classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+      } else {
+        pendingInfo.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+      }
+
+      // Update Statistics
+      const total = allList.length;
+      const avgScore = total
+        ? (allList.reduce((acc, r) => acc + (Number(r.score) || 0), 0) / total).toFixed(1)
+        : '0';
+      const mumtazCount = allList.filter(r => (Number(r.score) || 0) >= 90).length;
+      const passCount = allList.filter(r => (Number(r.score) || 0) >= 60).length;
+      const passRate = total ? `${Math.round((passCount / total) * 100)}%` : '0%';
+
+      document.getElementById('statTotalCount').textContent = total;
+      document.getElementById('statAvgScore').textContent = avgScore;
+      document.getElementById('statMumtazCount').textContent = mumtazCount;
+      document.getElementById('statPassRate').textContent = passRate;
+
+      // Apply Search & Juz Filters
+      const queryText = (document.getElementById('historySearchInput').value || '').trim().toLowerCase();
+      const juzFilter = document.getElementById('historyJuzFilter').value;
+
+      const filtered = allList.filter(item => {
+        if (juzFilter !== 'all' && String(item.juz) !== juzFilter) return false;
+        if (queryText) {
+          const hay = `${item.studentName || ''} ${item.examinerName || ''} ${item.grade || ''}`.toLowerCase();
+          if (!hay.includes(queryText)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = '<p class="text-slate-400 text-center py-8">Tidak ada riwayat yang sesuai filter.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isPending = queueIds.has(String(item.id));
+        const safeId = String(item.id).replace(/'/g, "\'");
+        return `
+          <div class="p-3 rounded-xl border ${String(item.id) === String(editingHistoryId) ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200'} flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-800">${item.studentName} • Juz ${item.juz}</span>
+                ${isPending ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Antrean Offline</span>' : ''}
+              </div>
+              <div class="text-slate-500">${item.evalDate} | Penguji: ${item.examinerName}</div>
+              <div class="text-emerald-700 font-semibold mt-0.5">Nilai: ${item.score}${item.isManualScore ? ' (Manual)' : ''} (${item.grade}) • ${item.marksCount || 0} kata</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="requestEditHistoryRecord('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition">
+                Buka & Edit
+              </button>
+              <button onclick="requestDeleteHistoryRecord('${safeId}')" class="text-rose-600 hover:underline font-medium">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportHistoryCSV() {
+      const list = getLocalHistory();
+      if (!list.length) {
+        showToast('Belum ada data riwayat untuk diekspor.');
+        return;
+      }
+      const headers = ['ID Ujian', 'Nama Santri', 'Tanggal Ujian', 'Juz', 'Penguji', 'Jumlah Kata Salah', 'Nilai Akhir', 'Mode Nilai', 'Predikat', 'Catatan Umum'];
+      const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const rows = list.map(r => [
+        r.id,
+        r.studentName,
+        r.evalDate,
+        r.juz,
+        r.examinerName,
+        r.marksCount || 0,
+        r.score,
+        r.isManualScore ? 'Manual' : 'Otomatis',
+        r.grade,
+        r.generalNotes || ''
+      ].map(escapeCsv).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_Tasmi_MTQ_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV rekap penilaian diunduh.');
+    }
+
+    function closeHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyWhatsAppReport() {
+      const studentName = document.getElementById('studentName').value.trim() || '-';
+      const examinerName = document.getElementById('examinerName').value.trim() || '-';
+      const evalDate = document.getElementById('evalDate').value || '-';
+      const generalNotes = document.getElementById('generalNotesInput').value.trim();
+      const score = String(getActiveScore());
+      const grade = document.getElementById('gradeBadge').textContent;
+      const cLupa = document.getElementById('countLupa').textContent;
+      const cJali = document.getElementById('countJali').textContent;
+      const cTajwid = document.getElementById('countTajwid').textContent;
+      const rangeSummary = formatRangeSummary();
+
+      const entries = Object.entries(marks);
+      const recapList = getSurahRecapList(entries);
+      const recapLines = recapList.length
+        ? recapList.map((row, i) => {
+            const parts = [];
+            if (row.lupa) parts.push(`Lupa ${row.lupa}`);
+            if (row.jali) parts.push(`Jali ${row.jali}`);
+            if (row.tajwid) parts.push(`Tajwid ${row.tajwid}`);
+            return `${i + 1}. QS. ${row.surahName} — ${parts.join(', ') || 'Catatan'} (-${Number(row.deduction.toFixed(2))})`;
+          }).join('\n')
+        : '-';
+
+      let detailLines = '';
+      entries.forEach(([, m], idx) => {
+        const label = (m.types || []).map(t => t === 'lupa' ? 'Lupa' : t === 'jali' ? 'Lahn Jali' : 'Tajwid').join(', ');
+        detailLines += `${idx + 1}. QS. ${m.surahName}:${m.ayahNum} (${m.wordText}) — [${label}]${m.note ? ` (${m.note})` : ''}\n`;
+      });
+
+
+      const report =
+`*LAPORAN PENILAIAN TASMI' AL-QUR'AN*
+*${branding.title}*
+${branding.subtitle}
+
+Nama Santri : ${studentName}
+Materi Tasmi' : Juz ${currentJuz}${rangeSummary ? ` (${rangeSummary})` : ''}
+Tanggal : ${evalDate}
+Penguji : ${examinerName}
+
+*HASIL PENILAIAN*
+Nilai Akhir : *${score}*${isManualScore ? ' (Manual)' : ''}
+Predikat : *${grade}*
+• Lupa/Tawakkuf : ${cLupa}
+• Lahn Jali : ${cJali}
+• Tajwid/Lahn Khafi : ${cTajwid}
+
+*REKAP PER SURAH*
+${recapLines}
+
+*CATATAN UMUM PENGUJI*
+${generalNotes || '-'}
+
+*RINCIAN CATATAN PER KATA*
+${detailLines || 'Tidak ada catatan kesalahan (Sempurna).'}`;
+
+      navigator.clipboard.writeText(report).then(() => {
+        showToast('Laporan WhatsApp disalin ke clipboard!');
+      }).catch(() => {
+        showToast('Gagal menyalin laporan.');
+      });
+    }
+
+    window.addEventListener('online', () => {
+      flushOfflineQueue(true);
+    });
+
+    Object.assign(window, {
+      changeFontSize,
+      resetFontSize,
+      openSettingsModal,
+      closeSettingsModal,
+      switchSettingsTab,
+      handleLogoFileChange,
+      restoreDefaultBranding,
+      clearSheetWebAppUrl,
+      saveSettings,
+      resetDefaultSettings,
+      pushWeightsToSheet,
+      requestHistoryAccess,
+      requestEditHistoryRecord,
+      requestDeleteHistoryRecord,
+      syncAllFromSheet,
+      flushOfflineQueue,
+      renderHistoryList,
+      exportHistoryCSV,
+      closeHistoryModal,
+      closePinModal,
+      submitPinVerification,
+      startNewExam,
+      resetCurrentEvaluation,
+      saveToHistory,
+      copyWhatsAppReport,
+      triggerPrint,
+      clearGeneralNotes,
+      closeWordModal,
+      selectAllErrorsInModal,
+      saveWordMark,
+      clearWordMark,
+      quickRemoveWordMark,
+      clearTasmiRange,
+      setErrorFilter,
+      handleManualScoreInput,
+      syncScoreToCalculated
+    });
+
+    initFirebase();
+    renderQuickNotesButtons();
+    loadSavedState();
+    initControls();
+    syncResponsiveSlots();
+    window.addEventListener('resize', syncResponsiveSlots);
+    recalculateScore();
+    loadJuz(currentJuz);
+    flushOfflineQueue(false);
+    syncAllFromSheet(false);
+  </script>
+</body>
+</html>
