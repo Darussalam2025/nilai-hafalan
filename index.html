@@ -181,19 +181,16 @@
         </div>
       </div>
 
-      <!-- Ringkasan Atas: Nama Santri, Tanggal Ujian, Nilai Akhir -->
+      <!-- Ringkasan Atas: Nama Santri:, Tanggal Ujian:, Nilai Akhir -->
       <div class="print-section-box grid grid-cols-3 gap-3 items-center">
         <div>
-          <div class="text-[11px] text-slate-500 uppercase font-semibold">Nama Santri</div>
+          <div class="text-[11px] text-slate-500 uppercase font-semibold">Nama Santri:</div>
           <div id="printStudentName" class="text-sm font-bold text-slate-900 mt-0.5">-</div>
           <div class="text-[11px] text-slate-500 mt-1">Materi: Juz <span id="printJuzNumber">30</span> <span id="printRangeInfo"></span></div>
         </div>
         <div>
-          <div class="text-[11px] text-slate-500 uppercase font-semibold">Tanggal Ujian</div>
+          <div class="text-[11px] text-slate-500 uppercase font-semibold">Tanggal Ujian:</div>
           <div id="printEvalDate" class="text-sm font-bold text-slate-900 mt-0.5">-</div>
-          <div class="text-[11px] text-slate-500 mt-1">
-            Lupa: <strong id="printCountLupa">0</strong> • Jali: <strong id="printCountJali">0</strong> • Tajwid: <strong id="printCountTajwid">0</strong>
-          </div>
         </div>
         <div class="text-right bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
           <div class="text-[11px] text-emerald-800 uppercase font-semibold">Nilai Akhir</div>
@@ -208,16 +205,10 @@
         <div id="printGeneralNotes" class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">-</div>
       </div>
 
-      <!-- Rekap Kesalahan Per Surah -->
+      <!-- Rekap Kesalahan Per Surah + Rincian Catatan Kesalahan Terpadu -->
       <div class="print-section-box print-allow-break">
         <div class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Rekap Kesalahan Per Surah</div>
-        <div id="printSurahRecap" class="space-y-1.5 text-xs text-slate-700"></div>
-      </div>
-
-      <!-- Rincian Catatan Kesalahan -->
-      <div class="print-section-box print-allow-break">
-        <div class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Rincian Catatan Kesalahan</div>
-        <div id="printErrorList" class="space-y-1.5 text-xs text-slate-700"></div>
+        <div id="printSurahRecap" class="space-y-2.5 text-xs text-slate-700"></div>
       </div>
 
       <!-- Bagian Paling Bawah: Nama & Tanda Tangan Penguji -->
@@ -1000,6 +991,13 @@
       return `${s} s/d ${e}`;
     }
 
+    function formatDateDDMMYYYY(dateStr) {
+      if (!dateStr || dateStr === '-') return '-';
+      const match = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (match) return `${match[3]}-${match[2]}-${match[1]}`;
+      return dateStr;
+    }
+
     function updateTasmiRangeUI() {
       const labelEl = document.getElementById('tasmiRangeLabel');
       const clearBtn = document.getElementById('clearRangeBtn');
@@ -1053,48 +1051,57 @@
       document.getElementById('printJuzNumber').textContent = currentJuz;
       document.getElementById('printRangeInfo').textContent = rangeSummary ? `(${rangeSummary})` : '';
       document.getElementById('printStudentName').textContent = studentName;
-      document.getElementById('printEvalDate').textContent = evalDate;
+      document.getElementById('printEvalDate').textContent = formatDateDDMMYYYY(evalDate);
       document.getElementById('printFinalScore').textContent = `${activeScore}${isManualScore ? ' *' : ''}`;
       document.getElementById('printGradeLabel').textContent = matchedRule.label;
-      document.getElementById('printCountLupa').textContent = document.getElementById('countLupa').textContent;
-      document.getElementById('printCountJali').textContent = document.getElementById('countJali').textContent;
-      document.getElementById('printCountTajwid').textContent = document.getElementById('countTajwid').textContent;
       document.getElementById('printGeneralNotes').textContent = generalNotes;
       document.getElementById('printExaminerName').textContent = examinerName;
 
       const entries = Object.entries(marks);
       const recapList = getSurahRecapList(entries);
       const recapEl = document.getElementById('printSurahRecap');
+
       if (!recapList.length) {
         recapEl.innerHTML = '<div class="text-slate-500">Tidak ada catatan kesalahan per surah.</div>';
       } else {
+        const groupedDetails = new Map();
+        entries.forEach(([, m]) => {
+          const key = m.surahNumber ? `${m.surahNumber}:${m.surahName}` : (m.surahName || 'Lainnya');
+          if (!groupedDetails.has(key)) groupedDetails.set(key, []);
+          groupedDetails.get(key).push(m);
+        });
+
         recapEl.innerHTML = recapList.map((row, i) => {
+          const key = row.surahNumber ? `${row.surahNumber}:${row.surahName}` : row.surahName;
           const parts = [];
           if (row.lupa) parts.push(`Lupa ${row.lupa}`);
           if (row.jali) parts.push(`Lahn Jali ${row.jali}`);
           if (row.tajwid) parts.push(`Tajwid ${row.tajwid}`);
-          return `
-            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
-              <span><strong>${i + 1}. QS. ${row.surahName}</strong> — ${parts.join(', ') || 'Catatan'} (${row.words} kata)</span>
-              <span class="font-semibold text-rose-700">-${Number(row.deduction.toFixed(2))}</span>
-            </div>
-          `;
-        }).join('');
-      }
 
-      const errorEl = document.getElementById('printErrorList');
-      if (!entries.length) {
-        errorEl.innerHTML = '<div class="text-slate-500">Tidak ada kata yang ditandai (Sempurna).</div>';
-      } else {
-        errorEl.innerHTML = entries.map(([, m], idx) => {
-          const labels = (m.types || []).map(t => t === 'lupa' ? 'Lupa' : t === 'jali' ? 'Lahn Jali' : 'Tajwid').join(', ');
+          const items = groupedDetails.get(key) || [];
+          const detailsHtml = items.length
+            ? `<ul class="mt-1.5 ml-4 list-disc space-y-1 text-slate-600">` +
+              items.map(m => {
+                const labels = (m.types || []).map(t => t === 'lupa' ? 'Lupa' : t === 'jali' ? 'Lahn Jali' : 'Tajwid').join(', ');
+                return `
+                  <li class="flex items-start justify-between gap-3">
+                    <span>
+                      <strong>QS. ${m.surahName}:${m.ayahNum}</strong> — [${labels || 'Catatan'}]
+                      ${m.note ? `<span class="italic text-slate-500">("${m.note}")</span>` : ''}
+                    </span>
+                    <span class="surah-title-font text-base text-slate-900 shrink-0">${m.wordText}</span>
+                  </li>
+                `;
+              }).join('') +
+              `</ul>`
+            : '';
+
           return `
-            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-1">
-              <div>
-                <strong>${idx + 1}. QS. ${m.surahName}:${m.ayahNum}</strong> — [${labels || 'Catatan'}]
-                ${m.note ? `<span class="italic text-slate-500">("${m.note}")</span>` : ''}
+            <div class="border-b border-slate-200 pb-2 last:border-b-0">
+              <div class="font-semibold text-slate-900">
+                ${i + 1}. QS. ${row.surahName} — ${parts.join(', ') || 'Catatan'} (${row.words} kata)
               </div>
-              <span class="surah-title-font text-lg text-slate-900 shrink-0">${m.wordText}</span>
+              ${detailsHtml}
             </div>
           `;
         }).join('');
@@ -1392,12 +1399,8 @@
             const serverActor = result.serverExaminer || 'penguji lain';
             const serverScore = result.serverScore ?? '-';
             const confirmOverwrite = confirm(
-              `Konflik Versi Terdeteksi!
-
-` +
-              `Berkas "${studentName}" sudah diperbarui oleh ${serverActor} (Nilai: ${serverScore}) di Google Sheet.
-
-` +
+              `Konflik Versi Terdeteksi!\n\n` +
+              `Berkas "${studentName}" sudah diperbarui oleh ${serverActor} (Nilai: ${serverScore}) di Google Sheet.\n\n` +
               `Klik OK untuk MENIMPA data di Google Sheet dengan perubahan Anda, atau Batal untuk memuat versi terbaru dari Google Sheet.`
             );
             if (confirmOverwrite) {
@@ -1437,8 +1440,8 @@
           enqueueOfflineOp({ id: recordId, type: 'upsert', payload: upsertPayload });
           showToast('Tersimpan di perangkat (masuk antrean kirim otomatis saat online).');
           return;
-      }
         }
+      }
 
       if (cloudEnabled && db) {
         try {
@@ -1575,8 +1578,7 @@
       if (!current) {
         textarea.value = formatted;
       } else if (!current.includes(noteText)) {
-        textarea.value = `${current}
-${formatted}`;
+        textarea.value = `${current}\n${formatted}`;
       } else {
         showToast('Catatan tersebut sudah ditambahkan.');
         return;
@@ -1765,8 +1767,8 @@ ${formatted}`;
 
     function normalizeArabicForCompare(str) {
       return str
-        .replace(/[﻿​-‍]/g, '')
-        .replace(/[ً-ٰٟۖ-ۭ]/g, '')
+        .replace(/[\uFEFF\u200B-\u200D]/g, '')
+        .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
         .replace(/[ٱأإآ]/g, 'ا')
         .trim();
     }
@@ -1775,7 +1777,7 @@ ${formatted}`;
       if (ayahInSurah !== 1 || surahNumber === 1 || surahNumber === 9) {
         return text.trim();
       }
-      const cleaned = text.replace(/^[﻿​-‍\s]+/, '');
+      const cleaned = text.replace(/^[\uFEFF\u200B-\u200D\s]+/, '');
       const tokens = cleaned.split(/\s+/);
       if (tokens.length >= 4) {
         const firstFourNormalized = tokens.slice(0, 4).map(normalizeArabicForCompare).join(' ');
@@ -2535,7 +2537,7 @@ ${formatted}`;
 
       container.innerHTML = filtered.map(item => {
         const isPending = queueIds.has(String(item.id));
-        const safeId = String(item.id).replace(/'/g, "\'");
+        const safeId = String(item.id).replace(/'/g, "\\'");
         return `
           <div class="p-3 rounded-xl border ${String(item.id) === String(editingHistoryId) ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200'} flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -2626,7 +2628,6 @@ ${formatted}`;
         const label = (m.types || []).map(t => t === 'lupa' ? 'Lupa' : t === 'jali' ? 'Lahn Jali' : 'Tajwid').join(', ');
         detailLines += `${idx + 1}. QS. ${m.surahName}:${m.ayahNum} (${m.wordText}) — [${label}]${m.note ? ` (${m.note})` : ''}\n`;
       });
-
 
       const report =
 `*LAPORAN PENILAIAN TASMI' AL-QUR'AN*
